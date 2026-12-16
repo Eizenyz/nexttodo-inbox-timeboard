@@ -1,0 +1,20 @@
+#controls,#focusButtons{flex-wrap:wrap}
+.timeUp21 .result24 input[hidden]{display:none!important}
+.timeUp21 .result24 details[open]{grid-template-columns:minmax(0,1fr)}
+#controls button[data-act]{flex:1 1 90px}
+.task .mainTask .time24:not([hidden]){color:var(--nt-primary);font-variant-numeric:tabular-nums}
+.researchPresets{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.routine24{grid-column:1/-1;flex-basis:100%;width:100%;min-width:0;text-align:left}
+.routine24 summary,.result24 summary{color:var(--nt-primary);padding:8px 0;font-size:13px;cursor:pointer}
+.routine24[open]>div,.result24 details[open]{display:grid;gap:6px;min-width:0}
+.flowGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.routine24 :is(select,input,button),.result24 :is(select,input),.cause24 select{font:inherit!important;font-size:13px!important;width:100%!important;min-width:0;box-sizing:border-box;min-height:40px;border:1px solid var(--nt-surface-container);background:var(--nt-surface);color:var(--nt-text);padding:5px;border-radius:8px}
+.routine24 .flowGrid button{background:var(--nt-surface-container)}
+.cause24:not([hidden]){display:flex;align-items:center;font-size:12px;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cause24 select{flex:1}
+.result24{font-size:13px;margin-bottom:12px;color:var(--nt-primary)}
+.result24:empty{display:none}
+.timeUp21 button.again24{width:100%;margin-top:6px}
+dialog.timeUp21{max-height:92dvh;overflow:auto}
+#entryLine #start24{flex:none;min-height:38px;padding:0 6px;color:var(--nt-primary);background:var(--nt-surface);border:1px solid var(--nt-surface-container);border-radius:7px;font-size:12px}
+

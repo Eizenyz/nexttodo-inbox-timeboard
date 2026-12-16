@@ -1,0 +1,11 @@
+#pins29 .pinStrip29{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
+#pins29 button,#pinAdd29,.milestones29 button,.adaptive29{min-height:44px}
+#pins29 details div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+#pins29 button{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere}
+.milestones29 input{width:100%;min-height:44px}
+.milestones29 li{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.milestones29 li span{overflow-wrap:anywhere}
+.adaptive29{display:inline-flex;align-items:center;justify-content:start;text-align:start;gap:6px;min-width:min(100%,240px)}
+.adaptive29[aria-checked=true]{outline:2px solid var(--nt-primary);outline-offset:-2px}
+.adaptive29[aria-checked=true]::after{content:"✓"}
+.extraSheet29{max-width:min(96%,450px)}

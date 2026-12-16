@@ -1,0 +1,51 @@
+#axisTrack button.range,.track24 button.range24{
+ position:absolute;top:0;bottom:0;height:100%;min-height:0;min-width:0;margin:0;padding:0;border:none;border-radius:2px;touch-action:manipulation;cursor:pointer
+}
+#axisTrack button.range{top:3px;bottom:3px;height:auto}
+#axisTrack button.range[aria-pressed=true],.track24 button.range24[aria-pressed=true]{box-shadow:0 0 0 1px var(--nt-primary),inset 0 0 0 1px var(--page)}
+#axisTrack button.range:focus-visible,.track24 button.range24:focus-visible{outline:2px solid var(--nt-primary);outline-offset:1px;z-index:2}
+.inspect25{margin-top:7px;display:grid;gap:4px;min-width:0}
+#dual25Group{border-top:1px solid var(--line);padding:2px 0 4px}
+#dual25Group>summary{min-height:44px;align-content:center;cursor:pointer;color:var(--accent);font-weight:630}
+.track24>div{min-width:0}
+.track24 button.range24{background:var(--accent)}
+.track24+.track24 button.range24{background:var(--tone1)}
+.track24+.track24 button.range24.unassigned25{background:var(--nt-warn,var(--muted))}
+.timerSetup25{width:100%;grid-column:1/-1;min-width:0;text-align:start}
+.timerSetup25 summary{min-height:44px;align-content:center;cursor:pointer;font-weight:620;color:var(--nt-primary)}
+.timerSetupBody25{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px;align-items:start}
+.timerSetupBody25 :is(.researchPresets,.routine24,small){grid-column:1/-1}
+#journalTools #open21{flex:none;font-size:12px}
+#journalTools{flex-wrap:wrap}
+.focusRailQuick .quickStrip :is(.quickToggle,.quickNew,.quickDigits)[hidden]{display:none!important}
+
+.inspect25[hidden],.inspect25 [hidden],.axisTooltip26[hidden]{display:none!important}
+.rangeChooser26{min-width:0;max-width:100%}
+.rangeChooser26>summary{min-height:44px;align-content:center;cursor:pointer;max-width:100%;color:var(--accent);font-size:.875rem;overflow-wrap:anywhere}
+.rangeChooser26>select{min-height:44px;width:100%;max-width:100%;box-sizing:border-box;padding:4px 8px;border:1px solid var(--line);font-size:.875rem}
+.inspect25 .eventPane25{display:grid;gap:.15rem;min-width:0;padding:5px 0;border-block-end:1px solid var(--line);overflow-wrap:anywhere}
+.eventPane25>strong{font-size:.9375rem}
+.eventPane25>p,.eventPane25>small{margin:0;font-size:.875rem;color:var(--muted)}
+.eventPane25>div{display:flex;gap:6px;flex-wrap:wrap}
+.eventPane25 button{min-height:44px;max-width:100%;color:var(--accent);border-color:var(--line);font-size:.875rem;white-space:normal}
+.axisTooltip26{
+ position:fixed;z-index:1000;pointer-events:none;display:grid;gap:.12rem;box-sizing:border-box;
+ max-inline-size:min(22rem,calc(100vw - 16px));max-block-size:calc(100vh - 16px);overflow:auto;overflow-wrap:anywhere;
+ background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+ padding:.4rem .58rem;box-shadow:0 4px 15px color-mix(in srgb,var(--ink) 18%,transparent);font-size:.875rem;line-height:1.4
+}
+.axisTooltip26>strong{display:block}.axisTooltip26>div{font-variant-numeric:tabular-nums;color:var(--muted)}
+#axisTrack .extendedMark26::before,.track24 .extendedMark26::before{
+ content:"";position:absolute;top:0;bottom:0;left:var(--span-left26);right:var(--span-right26);background:none;
+}
+
+/* A 1px centre pip identifies otherwise subpixel marks; it does not encode
+   elapsed time. The underlying positioned block retains its true width. */
+#axisTrack .microMark26::after,.track24 .microMark26::after{
+ content:"";position:absolute;inset-block:0;left:50%;width:1px;transform:translateX(-50%);
+ background:inherit;border-radius:inherit;pointer-events:none;
+}
+
+/* Use a visual gate even when a host transition misses a pointerout event. */
+.hoverAnchor26:not(:hover) + .axisTooltip26[data-mode="mouse"],
+.hoverAnchor26:not(:has(button:focus-visible)) + .axisTooltip26[data-mode="keyboard"] {display:none!important}

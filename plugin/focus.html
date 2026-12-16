@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>专注日志</title></head>
+<body>
+<main><div id="journalFocusRail" hidden></div>
+  <header class="top"><div class="brand"><span aria-hidden="true" id="icon"></span><div><h1 id="title"></h1><p id="tagline"></p></div></div><button type="button" class="primary" id="showTimer" aria-controls="timer" aria-expanded="false"></button></header>
+  <div id="alert" role="status" hidden></div>
+  <article id="journal">
+    <div id="journalToolbar"><nav id="insightTabs" aria-label="专注统计视图"><button type="button" id="dayView" aria-pressed="true" aria-controls="daily">单日</button><button type="button" id="monthView" aria-pressed="false" aria-controls="monthly">月度</button></nav>
+    <button id="journalQueue" type="button" hidden></button><button id="journalNoteFind" type="button" class="captureFindButton"></button><button id="open21" type="button" aria-haspopup="dialog"></button><details id="journalToolsMenu"><summary id="journalToolsToggle"><span id="journalToolsFull27"></span><span id="journalToolsShort27"></span></summary><div id="journalTools"><label for="journalFilter"><span id="journalFilterLabel"></span><select id="journalFilter"></select></label><button id="csvOpen" type="button" aria-haspopup="dialog"></button></div><p id="journalFilterNote"></p></details></div><div id="daily">
+    <div class="dateRow">
+      <label class="date" id="dateLabel"><span id="dateText"></span><input id="date" type="date"></label>
+      <div class="dateNav"><button type="button" id="previous" class="square">‹</button><button type="button" id="today"></button><button type="button" id="next" class="square">›</button></div>
+    </div>
+    <button id="currentBlock28" type="button" hidden></button><div id="pins29" hidden></div>
+    <section id="overview">
+      <div id="dayStats27"><div id="todayLabel"></div><strong id="total"></strong><div id="overviewFoot"></div>
+        <section id="goal21"><b id="goalTitle21"></b><strong id="dailyCount21"></strong><div id="dailyTrack21"><i id="dailyFill21"></i></div><button id="goalEdit21" type="button"></button></section>
+        <button id="historicalToggle28" type="button" class="link" aria-expanded="false" aria-controls="historicalPlan28"></button>
+      </div><p id="focusIntegrity" role="status" hidden></p>
+      <div id="axisZoom297" class="axisZoom297" role="group"></div>
+      <div id="timeAxis" role="group" aria-label="24 小时专注时间轴">
+        <div id="axisTrack"></div><div id="historicalPlan28" hidden><small id="historicalLabel28"></small><div id="historicalTrack28"></div></div><div id="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      </div>
+      <div id="journalTimelineDetail" hidden></div>
+    </section>
+    <section id="detail"><div class="journalHead"><h2 id="detailTitle"></h2><button id="newManual" type="button"></button></div><ol id="entries"></ol><button id="moreEntries27" class="link" type="button" aria-controls="entries" aria-expanded="false" hidden></button><div id="empty" hidden><p id="emptyCopy"></p><button type="button" id="emptyAction" class="link"></button></div></section>
+    <details id="planComparison"><summary id="planSummary27"><span id="dayComparisonTitle"></span><span id="planPreview27"></span></summary><div class="insightMetrics" id="dayCompare"></div><p id="dayPlanNote" class="planExplain"></p></details>
+    <div id="summaries">
+      <section id="byTask"><h2 id="taskTitle"></h2><ul id="taskRows"></ul></section>
+      <section id="byDay"><h2 id="weekTitle"></h2><div id="chart"></div></section>
+    </div>
+    <details id="manualManage"><summary id="manualTitle"></summary><div id="manualRows"></div></details><details id="researchHistory"></details><details id="archiveManage"></details><details id="corrections28" hidden><summary id="correctionTitle28"></summary><div id="correctionRows28"></div><div id="tailRows29"></div></details><p id="notes"></p></div>
+    <section id="monthly" hidden>
+      <div class="dateRow" id="monthNav"><h2 id="monthTitle"></h2><div class="dateNav"><button type="button" id="previousMonth" class="square">‹</button><button type="button" id="currentMonth">本月</button><button type="button" id="nextMonth" class="square">›</button></div></div>
+      <div class="insightMetrics" id="monthTotals"></div>
+      <p id="monthPlanNote" class="planExplain"></p>
+      <p id="monthConflict" class="planExplain" hidden></p>
+      <p id="monthLegend"></p>
+      <div id="monthHeaders" aria-hidden="true"></div><div id="monthDays" aria-label="月份日期"></div><section id="rhythm" hidden></section>
+    </section>
+  </article>
+  <aside id="timer">
+    <div class="timerHeader"><h2 id="timerTitle"></h2><button type="button" id="zen" aria-pressed="false">沉浸</button><button type="button" id="hideTimer" class="square">×</button></div>
+    <div id="timerPane">
+      <label id="chooseLabel"><span id="chooseText"></span><select id="target"></select></label><p id="subject" hidden></p>
+      <div id="logTimerOptions"></div><button id="pinAdd29" type="button" hidden></button><div id="mode" role="status"></div><div id="dial" hidden><div id="digits" role="timer">25:00</div><small id="dialNote"></small></div>
+      <div class="progress"><div id="fill"></div></div><div id="controls"></div>
+    </div>
+    <div id="logResearchNotes"></div><div id="logRoundResult"></div><button id="later28" type="button" hidden></button><p id="timerNote"></p>
+  </aside>
+</main>
+<dialog id="manualDialog" aria-labelledby="manualDialogHeading">
+  <section><div class="journalHead"><h2 id="manualDialogHeading"></h2><button type="button" class="square" id="manualClose" aria-label="关闭">×</button></div>
+  <p id="manualHelp"></p>
+  <div id="manualForm">
+    <label><span id="manualDayLabel"></span><input type="date" id="manualDay" required></label>
+    <div id="manualTimes"><label><span id="manualFromLabel"></span><input type="text" id="manualFrom" inputmode="numeric" maxlength="5" placeholder="09:00" required></label>
+    <label><span id="manualToLabel"></span><input type="text" id="manualTo" inputmode="numeric" maxlength="5" placeholder="09:25" required></label></div>
+    <label><span id="manualTaskLabel"></span><select id="manualTask"></select></label>
+    <p id="manualError" role="status" hidden></p>
+    <footer><button id="manualSave" type="button" class="primary"></button><button id="manualCheck" type="button" hidden></button></footer>
+  </div>
+  </section>
+</dialog>
+<dialog id="csvDialog" aria-labelledby="csvHeading">
+  <section><div class="journalHead"><h2 id="csvHeading"></h2><button type="button" class="square" id="csvClose" aria-label="关闭">×</button></div>
+  <p id="csvScope"></p><p id="csvHelp"></p>
+  <label id="csvNamesLabel"><input type="checkbox" id="csvNames"><span id="csvNamesText"></span></label>
+  <textarea id="csvText" spellcheck="false" readonly rows="9"></textarea>
+  <div id="csvButtons"><button type="button" id="csvSelect" class="primary"></button></div>
+  </section>
+</dialog>
+<script type="module" src="./src/focus-entry.ts"></script>
+</body></html>

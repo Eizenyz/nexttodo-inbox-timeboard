@@ -1,0 +1,33 @@
+.timeUp21.end26{
+ width:min(370px,calc(100% - 24px));max-height:calc(100% - 20px);
+ overflow:auto;overscroll-behavior:contain;
+ padding:18px 18px 12px;border-radius:20px;text-align:start;
+}
+.timeUp21.end26 #ring21{
+ margin:0;max-width:100%;font-size:1.43rem;line-height:1.28;overflow-wrap:anywhere;
+}
+.timeUp21.end26 #ring21:focus{outline:none}
+.timeUp21.end26 #endFacts26,.timeUp21.end26 #endOwner26{
+ margin:5px 0 0;color:var(--nt-text);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere;
+}
+.timeUp21.end26 #endOwner26{font-weight:620}
+.timeUp21.end26 button,.timeUp21.end26 summary,.timeUp21.end26 :is(input,select){
+ min-height:44px;min-width:44px;line-height:1.3;
+}
+.timeUp21.end26 button:focus-visible,.timeUp21.end26 summary:focus-visible,.timeUp21.end26 :is(input,select):focus-visible{
+ outline:2px solid var(--nt-primary);outline-offset:2px;
+}
+.timeUp21.end26 .actions21{margin:14px 0 3px}
+.timeUp21.end26 .actions21 button{width:100%;font-size:1rem}
+.timeUp21.end26 .endNotes295{width:100%;margin:3px 0;text-align:start;color:var(--nt-primary);font-size:.875rem;background:var(--nt-surface)}
+.timeUp21.end26 .endMore26>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:.875rem;cursor:pointer;color:var(--nt-primary);font-weight:620}
+.timeUp21.end26 .endMore26>summary:after{content:"›";font-size:1.2em}
+.timeUp21.end26 .endMore26[open]>summary:after{transform:rotate(90deg)}
+.timeUp21.end26 .endSecondary26{padding:2px 0 4px;display:grid;gap:5px;min-width:0}
+.timeUp21.end26 .endSecondary26 button{margin:0;text-align:start}
+.timeUp21.end26 .endSecondary26 .result24{margin:0;color:var(--nt-text)}
+.timeUp21.end26 .endSecondary26 .result24 summary{display:list-item;align-content:center;overflow-wrap:anywhere;color:var(--nt-primary);font-size:.875rem}
+.timeUp21.end26 #endProgress26{display:block;margin:2px 0;font-size:.875rem;overflow-wrap:anywhere;color:var(--nt-text)}
+.timeUp21.end26 .dismiss21{display:block;width:100%;margin:0;font-size:.875rem;color:var(--nt-primary)}
+.timeUp21.end26 .dismiss21:hover,.timeUp21.end26 summary:hover{background:color-mix(in srgb,var(--nt-text) 5%,var(--nt-surface))}
+.timeUp21.end26 #endActionStatus26{display:block;margin:0 0 4px;font-size:.875rem;color:var(--nt-text)}

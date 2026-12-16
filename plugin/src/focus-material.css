@@ -1,0 +1,16 @@
+.studyMaterial[hidden],.studyMaterial [hidden]{display:none!important}
+.studyMaterial{min-inline-size:0;color:inherit}
+.materialDetails{border-block-start:1px solid color-mix(in srgb,currentColor 12%,transparent);min-inline-size:0}
+.studyMaterial summary.materialSummary{min-inline-size:0;min-height:44px;min-block-size:44px;display:list-item;cursor:pointer;align-content:center;padding:8px 1px}
+.materialLabel{font-size:.88em;font-weight:620}
+.materialTeaser{display:inline-block;max-inline-size:min(65%,29em);vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-inline-start:.5em;font-size:.8em;color:color-mix(in srgb,currentColor 76%,transparent)}
+.materialContents,.materialEditor{display:grid;gap:7px;min-inline-size:0}
+.materialSaved,.materialHelp,.materialStatus{margin:0;font-size:.85em;overflow-wrap:anywhere}
+.materialSaved{user-select:text;white-space:pre-wrap}
+.materialHelp{color:color-mix(in srgb,currentColor 78%,transparent)}
+.materialActions{display:flex;flex-wrap:wrap;gap:6px}
+.studyMaterial .materialActions button{min-inline-size:44px;min-block-size:44px;font:inherit;font-size:.85em;color:inherit;background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:9px;padding:4px 9px}
+.studyMaterial button:disabled{opacity:.55}
+.studyMaterial input{display:block;min-inline-size:0;inline-size:100%;min-block-size:44px;box-sizing:border-box;color:inherit;font:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:transparent;border-radius:8px;padding:7px 9px}
+.studyMaterial :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.studyMaterial .materialStatus{padding-block-end:4px}

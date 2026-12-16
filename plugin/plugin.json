@@ -1,0 +1,69 @@
+{
+  "name": {
+    "zh": "收集箱排程",
+    "en": "Inbox Timeboard"
+  },
+  "description": {
+    "zh": "排程与循环专注、到点通知、计划快照、四象限、任务和项目预算、时段分析。",
+    "en": "Schedule blocks and use one focus timer from tasks, the planner and the focus journal."
+  },
+  "author": {
+    "name": "Local Tools"
+  },
+  "version": "1.29.7",
+  "api": "1.0",
+  "categories": [
+    "view",
+    "tool"
+  ],
+  "icon": "icon.svg",
+  "screens": [
+    "computer",
+    "phone"
+  ],
+  "permissions": [
+    "write", "notify"
+  ],
+  "pages": [
+    {
+      "id": "inbox",
+      "title": {
+        "zh": "收集箱排程",
+        "en": "Inbox Timeboard"
+      },
+      "icon": "icon.svg",
+      "file": "index.html"
+    },
+    {
+      "id": "focus-log",
+      "title": {
+        "zh": "排程专注日志",
+        "en": "Planner Focus Journal"
+      },
+      "file": "focus.html",
+      "icon": "focus-clock.svg"
+    }
+  ],
+  "views": [
+    {
+      "id": "day",
+      "title": {
+        "zh": "拖动排程",
+        "en": "Day planner"
+      },
+      "icon": "icon.svg",
+      "file": "index.html"
+    }
+  ],
+  "menus": [
+    {
+      "id": "focus-task",
+      "on": "task",
+      "title": {
+        "zh": "开始排程专注",
+        "en": "Focus on this task"
+      },
+      "file": "focus.html"
+    }
+  ]
+}

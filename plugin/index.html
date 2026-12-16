@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+<main id="board" data-compact="tasks"><div id="boardFocusRail" hidden></div>
+  <nav id="compactViews" role="group" aria-label="工作区">
+    <button type="button" id="compactTasks" aria-controls="inbox" aria-pressed="true">事项</button>
+    <button type="button" id="compactSchedule" aria-controls="schedule" aria-pressed="false">日程</button><button type="button" id="focusMobile"></button>
+  </nav>
+  <section id="inbox">
+    <nav id="tabs"><button id="planTab" aria-pressed="true">今日计划</button><button id="inboxTab" aria-pressed="false">收集箱</button></nav>
+    <header><span id="planSummary"></span><span id="count"></span><span id="compactContext"></span><button id="boardCaptureQueue" type="button" hidden></button><button type="button" id="focusDesk"></button><button id="refresh"></button></header>
+    <div id="entry" role="group" hidden>
+      <div id="entryLine"><button id="add" type="button"></button><input id="title" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="button" id="start24" title="添加并开始专注">▶ 专注</button></div>
+      <div id="entryTools"><button id="scope" type="button"></button><span id="entryDueGroup"><button id="entryDue" type="button"></button><button id="entryDueClear" type="button" hidden></button></span></div>
+    </div>
+    <div id="list"></div>
+    <p id="hint"></p>
+  </section>
+  <section id="schedule">
+    <header><button id="date"></button><span id="allProjects"></span><div id="viewModes" role="group"><button id="dayMode" aria-pressed="true"></button><button id="monthMode" aria-pressed="false"></button></div><button id="prev"></button><button id="today"></button><button id="next"></button></header>
+    <div id="placeMode"><div id="modeButtons" role="group" aria-label="排程方式"><button id="preferNative" disabled></button><button id="preferPlugin" disabled></button></div><p id="modeInfo"></p></div>
+    <div id="allday"><span id="daylabel"></span><div id="chips"></div></div>
+    <details id="dueBand" hidden>
+      <summary><span id="dueLabel"></span><span id="dueLate" hidden></span></summary>
+      <div id="dueContents"><p id="dueMarked" hidden></p><div id="deadlines"></div></div>
+    </details>
+    <div id="scroll"><div id="grid">
+      <div id="hours"></div><div id="blocks"></div><div id="now" hidden></div><div id="marker" hidden></div>
+    </div></div>
+    <p id="caption"></p>
+    <section id="month" hidden></section>
+  </section>
+</main>
+<div id="notice" hidden><span id="message" role="status"></span><div id="noticeActions"><button id="recoverNative" hidden></button><button id="viewSlot" hidden></button><button id="undo"></button><button id="dismiss"></button></div></div>
+<div id="ghost" hidden></div>
+<dialog id="slotChooser" aria-labelledby="chooserTitle" aria-describedby="chooserHint">
+  <header><h2 id="chooserTitle" tabindex="-1"></h2><button id="chooserClose"></button></header>
+  <p id="chooserHint" role="status"></p>
+  <div id="slotChoices"></div>
+  <div id="stageFinishActions">
+    <button type="button" id="stageChooserAdd" hidden></button>
+    <button type="button" id="stageChooserFinish" hidden></button>
+  </div>
+  <p id="stageChooserFinishInfo" role="status"></p>
+</dialog>
+<dialog id="edit" aria-labelledby="subject" aria-describedby="originalInfo warning">
+  <header><h2 id="subject" tabindex="-1"></h2><button id="close"></button></header>
+  <div id="quickArrange" role="group" aria-label="快捷安排" hidden>
+    <button type="button" id="quickNext"></button><button type="button" id="quickTomorrow"></button><button type="button" id="quickDate"></button>
+  </div>
+  <label><span id="startLabel"></span><input id="day" type="date"></label>
+  <label><span id="atLabel"></span><input id="at" type="time"></label>
+  <label><span id="endLabel"></span><input id="end" type="time"></label>
+  <p id="originalInfo"></p>
+  <p id="warning" role="status"></p>
+  <p id="nativeState" hidden></p>
+  <div id="editActions"><button id="copySlot"></button><button id="removeSlot"></button><button id="openOriginal"></button><button id="nativeWrite" hidden></button></div>
+  <footer><button id="clear"></button><button id="save"></button></footer>
+</dialog>
+<script type="module" src="./src/main.ts"></script>
+</body></html>

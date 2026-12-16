@@ -1,0 +1,14 @@
+.alertProbe21{display:block;margin:3px auto;background:none;border:none;color:var(--nt-primary);font-size:12px;min-height:36px;cursor:pointer}
+body.zen .alertProbe21{display:none}
+.alarmStatus{display:block;text-align:center;margin-top:6px;font-size:11px;color:var(--nt-text-variant)}
+dialog.timeUp21{background:var(--nt-surface);color:var(--nt-text);border:1px solid var(--nt-surface-container);border-radius:24px;width:min(400px,92vw);box-sizing:border-box;text-align:center;padding:26px 18px 14px;box-shadow:0 24px 80px color-mix(in srgb,var(--nt-text) 15%,transparent);margin:auto}
+dialog.timeUp21::backdrop{background:color-mix(in srgb,var(--nt-text) 34%,transparent);backdrop-filter:blur(4px)}
+.timeUp21 .signal21{background:var(--nt-primary);color:var(--nt-on-primary);font-size:32px;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:auto auto 16px}
+.timeUp21 #ring21{font-size:22px;margin:0}
+.timeUp21 p{color:var(--nt-text-variant);font-size:14px;margin:10px auto 20px}
+.timeUp21 .actions21{display:flex;gap:8px}
+.timeUp21 button{padding:8px;flex:1;border-radius:12px;min-height:44px;border:none;font:inherit;font-size:14px;cursor:pointer;background:var(--nt-surface-container);color:var(--nt-text)}
+.timeUp21 button[hidden]{display:none!important}
+.timeUp21 .actions21 button:first-child{background:var(--nt-primary);color:var(--nt-on-primary)}
+.timeUp21 .dismiss21{margin-top:8px;background:none;color:var(--nt-primary)}
+

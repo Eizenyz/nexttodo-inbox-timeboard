@@ -1,0 +1,78 @@
+#focusDesk {margin-left:auto;white-space:nowrap;flex:none}
+#focusDesk+#refresh {margin-left:0}
+#focusDesk,.focusStage,#compactViews #focusMobile {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#focusDesk,.focusStage {min-width:52px;font-size:13px}
+#focusDesk:not([data-mode=idle]),#compactViews #focusMobile:not([data-mode=idle]) {background:var(--tint)}
+.focusStage {min-height:48px}
+#slotChoices .focusStage:hover {background:var(--tint)}
+#compactViews {grid-template-columns:1fr 1fr 1fr}
+@media(max-width:760px){#focusDesk {display:none}}
+#focusPanel {
+  width:min(432px,96vw);max-width:calc(100% - 14px);max-height:calc(100% - 16px);
+  padding:0 22px 14px;scrollbar-width:thin;overscroll-behavior:contain;
+  --mint:color-mix(in srgb,var(--nt-success,var(--brand)) 78%,var(--fg));
+  --tomato:color-mix(in srgb,color-mix(in srgb,var(--nt-error) 47%,var(--nt-warn)) 78%,var(--fg));
+  --sand:color-mix(in srgb,var(--tomato) 8%,var(--bg));
+  font-variant-numeric:tabular-nums;
+}
+[data-tone=dark] #focusPanel {--mint:color-mix(in srgb,var(--nt-success) 75%,var(--fg));--tomato:color-mix(in srgb,var(--nt-warn) 65%,var(--fg))}
+#focusPanel>header {position:sticky;top:0;background:var(--bg);padding-block:7px;z-index:1}
+#focusPanel h2 {font-weight:650;font-size:18px}
+#focusClose {font-size:21px;min-height:44px;min-width:44px;border-radius:50%;color:var(--dim)}
+#focusBox {
+  --accent:var(--tomato);background:var(--sand);border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px 16px
+}
+#focusBox[data-mode=rest] {--accent:var(--mint);background:color-mix(in srgb,var(--mint) 8%,var(--bg))}
+#focusTarget,#focusSubject {
+  max-width:100%;width:100%;padding:10px 9px;line-height:1.4;font:inherit;overflow:hidden;text-overflow:ellipsis;
+  min-height:44px;white-space:nowrap;text-align:center;font-weight:600;letter-spacing:0;border:0;
+  border-radius:10px;color:var(--fg);
+}
+#focusTarget {background:var(--bg);cursor:pointer}
+#focusSubject {white-space:normal;overflow-wrap:anywhere;max-height:76px;overflow-y:auto}
+#focusMode {font-size:12px;color:var(--dim);margin-top:3px}
+#focusDigits {font-size:clamp(44px,13vw,58px);font-weight:600;line-height:1.04;letter-spacing:-.04em}
+.focusRail {width:78%;height:5px;border-radius:5px;background:color-mix(in srgb,var(--accent) 18%,transparent);margin:9px 0 12px;overflow:hidden}
+#focusFill {height:100%;background:var(--accent);border-radius:inherit}
+#focusButtons {display:flex;gap:8px;width:100%}
+#focusButtons button {min-width:0;flex:1;padding:4px 7px;min-height:44px;color:var(--ink);background:var(--bg);font-weight:600;border-radius:12px}
+#focusButtons button:first-child {background:var(--brand);color:var(--nt-on-primary)}
+#focusButtons button:disabled {opacity:.6}
+#focusAlert {font-size:13px;color:var(--nt-error,var(--fg));padding-bottom:9px}
+#focusSummary {display:flex;align-items:center;gap:8px;justify-content:space-between;margin:20px 0 10px}
+#focusSummary>div {flex:1}
+#focusDay {color:var(--dim);font-size:13px;margin-bottom:1px}
+#focusTotal {display:block;line-height:1.3;font-size:clamp(19px,6vw,26px);letter-spacing:-.02em}
+#focusCount {font-size:12px;flex:none;white-space:nowrap;background:var(--tint);color:var(--ink);border-radius:20px;padding:5px 10px}
+#focusChart {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -4px 15px}
+#focusChart button {flex-direction:column;gap:5px;padding:7px 0;font-size:11px;color:var(--dim);font-weight:500}
+#focusChart button[aria-pressed=true] {background:var(--tint);color:var(--ink);font-weight:650}
+#focusChart button:hover {box-shadow:inset 0 0 0 1px var(--line)}
+#focusChart small {font-size:11px}
+#focusChart i {height:48px;display:flex;width:36%;align-items:end;border-radius:6px;background:var(--fine)}
+#focusChart b {display:block;width:100%;border-radius:6px;background:color-mix(in srgb,var(--brand) 60%,var(--card))}
+#focusChart [aria-pressed=true] b {background:var(--brand)}
+.focusRow {display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--line);line-height:1.5;font-size:13px;align-items:center}
+.focusRow span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.focusRow strong {flex:none;font-weight:600}
+.focusEmpty,#focusNote {font-size:12px;color:var(--dim)}
+#focusNote {margin-top:10px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
+@media(max-width:440px){
+  #focusPanel {padding-inline:13px}
+  #focusChart button,#focusChart small {font-size:10px}
+  #focusBox {padding:10px}
+  #focusButtons button {min-height:48px}
+  #focusChart i {height:35px}
+  #focusSummary {margin-top:14px}
+  #slotChooser:has(.focusStage) {padding-inline:12px}
+  .stageLine .stageTime {overflow-wrap:anywhere}
+  .stageLine .stageToggle {font-size:12px;padding-inline:5px}
+}
+.focusTimerOptions {display:flex;gap:.45rem .7rem;flex-wrap:wrap;align-items:flex-end;margin-top:.6rem}
+.focusTimerOptions[hidden],.focusTimerOptions [hidden]{display:none!important}
+.focusTimerOptions label{display:grid;gap:.25rem;min-width:0;font-size:.8rem}
+.focusTimerOptions select,.focusTimerOptions input{box-sizing:border-box;min-height:44px;max-width:100%;font:inherit}
+.focusTimerOptions input{width:6rem}
+.focusTimerOptions small{flex-basis:100%;color:var(--nt-text-variant);font-size:.8rem}
+#focusBox[data-stopwatch=yes] .focusRail{visibility:hidden}

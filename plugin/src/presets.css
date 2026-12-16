@@ -1,0 +1,5 @@
+.researchPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;grid-column:1/-1;flex-basis:100%}
+.researchPresets button{font:inherit;font-size:12px;padding:2px;min-height:44px;min-width:0;border-radius:8px;color:var(--nt-text);background:var(--nt-surface-container);border:1px solid var(--nt-surface-container)}
+.researchPresets button[aria-pressed="true"]{color:var(--nt-primary);border-color:var(--nt-primary);background:var(--nt-surface)}
+
+

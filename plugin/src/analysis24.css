@@ -1,0 +1,36 @@
+#dual24{border-block:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+#dual24 header,.track24,.projectEdit24,.match24{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#dual24 button,.lab24 button{padding:5px 9px;color:var(--accent);font-size:12px}
+#dual24 small,.track24 span,.ticks24,.match24{font-size:11px;color:var(--muted)}
+.track24 span{width:46px}
+.track24>div{position:relative;flex:1;height:16px;background:var(--wash);border-radius:4px;overflow:hidden}
+.track24 i{position:absolute;top:0;height:100%;background:var(--accent);min-width:1px}
+.track24+.track24 i{background:var(--tone1)}
+.ticks24{display:flex;margin-left:54px;justify-content:space-between}
+.match24{justify-content:start;flex-wrap:wrap;margin-block:8px}
+.match24 span{padding:6px;background:var(--panel);border-radius:6px}
+.match24 b{color:var(--ink)}
+.lab24{margin-top:8px;background:var(--wash);border-radius:12px;padding:2px 12px}
+.lab24 summary{font-weight:600}
+.lab24 textarea,.lab24 select{width:100%;background:var(--page);color:var(--ink)}
+.lab24 textarea{border-radius:8px;padding:8px;border:1px solid var(--line)}
+.projectEdit24{margin-block:8px}
+.projectEdit24 input{flex:1}
+#matrix24,#flowStats24{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
+#matrix24 section{padding:8px;border-radius:10px;background:var(--panel);font-size:13px;min-height:66px;border-top:3px solid var(--tone2)}
+#matrix24 section:nth-child(2){border-color:var(--tone1)}
+#matrix24 section:nth-child(3){border-color:var(--accent)}
+#matrix24 section:nth-child(4),#matrix24 section:last-child{border-color:var(--muted)}
+#matrix24 section:last-child{grid-column:1/-1}
+#matrix24 article{background:var(--page);border-radius:9px;margin-top:7px;padding:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;cursor:grab}
+#matrix24 article :is(strong,small){flex-basis:100%;overflow-wrap:anywhere;user-select:none}
+#matrix24 article strong{cursor:grab;line-height:1.6}
+#matrix24 small,#flowStats24 small{color:var(--muted)}
+#matrix24 select{flex:1 1 90px;font-size:12px}
+#flowStats24{grid-template-columns:repeat(4,minmax(0,1fr))}
+#flowStats24 div{display:grid;gap:4px}
+.scroll24{overflow:auto;padding:8px 0}
+#hours24{display:grid;grid-template-columns:34px repeat(24,minmax(17px,1fr));gap:3px;text-align:center;font-size:10px}
+#hours24 i{height:22px;border-radius:4px;background:color-mix(in srgb,var(--accent) var(--amount),var(--panel))}
+@media(max-width:540px){#flowStats24{grid-template-columns:1fr 1fr}#matrix24{grid-template-columns:minmax(0,1fr)}}
+

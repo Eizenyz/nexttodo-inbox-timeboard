@@ -1,0 +1,35 @@
+/* Capture and agenda: keep native theme, give the text a stable edge. */
+#inbox :is(#tabs,header,#entry,#list){min-width:0}
+#inbox #tabs{gap:4px;border-bottom:none}
+#inbox>header{height:52px;gap:7px;padding-inline:17px}
+#planSummary{font-size:13px;font-weight:640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#count{font-size:11px;font-weight:580;flex:none;padding:2px 6px;border-radius:999px;background:var(--tint);line-height:1.4;color:var(--ink)}
+#board #refresh{margin-left:auto}
+#boardCaptureQueue{margin-left:auto;flex:none;max-width:100%;white-space:nowrap;font-size:11px;font-weight:640;min-height:38px;background:var(--tint);color:var(--ink);padding:3px 7px}
+#boardCaptureQueue:not([hidden])~#refresh{margin-left:0}
+#boardCaptureQueue:not([hidden])~#focusDesk{margin-left:0}
+#inbox #entry{margin:0 17px 7px;padding:4px 7px;border-radius:12px;background:var(--bg)}
+#inbox #entry:focus-within{border-color:var(--brand)}
+#entry #entryLine{gap:7px}
+#entry #title{min-height:38px;padding:5px 3px}
+#entry #entryTools{padding:2px 0 0}
+#entry #entryTools button{background:none;border-color:var(--line);font-weight:500}
+#entry #entryTools button:hover{background:var(--fine);border-color:var(--line)}
+#entry #entryTools #scope{max-width:70%}
+#inbox #list{padding-inline:17px}
+#list .task{border-bottom-color:var(--fine)}
+#list .task .mainTask{gap:8px}
+#list .task .title{font-weight:610;line-height:1.4}
+#list .task .title small{font-weight:450;margin-top:3px}
+#list .task .when{margin-inline-start:5px;flex:none;padding-inline:8px;color:var(--ink)}
+#list h3{margin:13px 0 4px;padding-block:3px;color:var(--dim);font-weight:600}
+@media(max-width:760px){
+  #inbox>header{height:46px;padding-inline:11px;gap:5px}
+  #inbox #entry{margin-inline:11px}
+  #entry #title{font-size:16px;min-height:44px}
+  #entry #entryTools button{min-height:44px}
+  #compactContext{display:none}
+  #inbox #list{padding-inline:11px}
+  #boardCaptureQueue{min-height:44px}
+  #list .task .mainTask{min-height:48px}
+}

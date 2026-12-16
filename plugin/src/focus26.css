@@ -1,0 +1,38 @@
+/* The ledger remains legible, but the timer owns live focus. */
+#overview{
+ background:var(--page);padding:12px 0;border:0;border-radius:0;
+ border-block:1px solid var(--line);
+}
+#overview #total{font-size:clamp(23px,3.5vw,32px);margin:3px 0 6px}
+#overview #todayLabel,#overview #overviewFoot,#focusIntegrity{font-size:.875rem;line-height:1.4}
+#overview #todayLabel{font-size:.8125rem;font-weight:600}
+#focusIntegrity{margin-top:5px}
+#timeAxis{margin-top:11px}
+#planComparison{border-radius:0;border:0;padding:7px 0 8px}
+#planComparison h2{margin-bottom:4px}
+#dayCompare{gap:0}
+#dayCompare .insightMetric{
+ background:none;border:0;border-radius:0;padding:4px 8px;color:var(--ink)
+}
+#dayCompare .insightMetric:first-child{padding-inline-start:0}
+#dayCompare .insightMetric + .insightMetric{border-inline-start:1px solid var(--line)}
+#dayCompare .insightMetric span,#dayPlanNote{font-size:.8125rem}
+#dayCompare .insightMetric strong{font-size:.9375rem}
+#overview,#planComparison{overflow-wrap:anywhere}
+#date{min-width:44px}
+@media (min-width:761px){
+ #timer{background:var(--page)}
+ #timerPane{border:none;padding:0}
+ body[data-focus-mode26=running] #overview #total,
+ body[data-focus-mode26=paused] #overview #total,
+ body[data-focus-mode26=rest] #overview #total{font-size:24px;font-weight:650;letter-spacing:-.013em}
+ body[data-focus-mode26=running] #timer,
+ body[data-focus-mode26=paused] #timer,
+ body[data-focus-mode26=rest] #timer{
+  border-color:color-mix(in srgb,var(--accent) 34%,var(--page))
+ }
+}
+@media (max-width:420px){
+ #planComparison{padding-block:5px}
+ #dayCompare .insightMetric{padding-inline:4px}
+}

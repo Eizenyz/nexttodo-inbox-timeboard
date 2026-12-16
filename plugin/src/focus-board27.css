@@ -1,0 +1,9 @@
+#focusHistory27{border-block-start:1px solid var(--line);margin-block:8px 0;padding-block-start:2px}
+#focusHistory27>summary{min-height:44px;min-width:44px;align-content:center;color:var(--nt-primary);cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+#focusHistory27>summary:focus-visible{outline:2px solid var(--nt-primary);outline-offset:-2px}
+#focusHistory27 #focusSummary{margin-block-start:4px}
+#focusBox[data-mode=idle] #focusDigits,#focusBox[data-mode=idle] .focusRail,
+#focusBox[data-mode=finished] #focusDigits,#focusBox[data-mode=finished] .focusRail{display:none}
+#focusBox #focusSubject{overflow-wrap:anywhere;white-space:normal}
+#focusPanel #focusClose{min-width:44px;min-height:44px}
+#focusPanel #focusNote{margin-block-start:5px}

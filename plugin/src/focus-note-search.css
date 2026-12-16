@@ -1,0 +1,52 @@
+.captureFinder{box-sizing:border-box;width:min(490px,96vw);max-width:calc(100% - 16px);max-height:calc(100% - 22px);overflow:auto;overscroll-behavior:contain;padding:12px 16px 15px;border:1px solid var(--line);border-radius:14px;background:var(--page,var(--bg));color:var(--fg,var(--ink));margin:auto}
+.captureFinder :is(button,input,select){min-height:44px;color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--nt-surface-container);min-width:0;padding:4px 8px;margin:0}
+.captureFinder button{white-space:nowrap;touch-action:manipulation}
+.captureFinder button:disabled{opacity:.55}
+.captureFinder :is(button,input,select):focus-visible{outline:2px solid var(--nt-primary);outline-offset:-2px}
+.captureFinder :is(p,ol,h2){margin:0;padding:0}
+.captureFinder ol{list-style:none}
+.captureFinder .captureHeader,.captureFinder .captureActions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+.captureFinder .captureHeader h2{font-size:18px;line-height:1.25}
+.captureFinder .captureHeader button{min-width:44px;font-size:21px}
+.captureFinder .captureQuery,.captureFinder .captureLimits{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:7px;margin:5px 0 7px;min-width:0}
+.captureFinder .captureLimits{grid-template-columns:minmax(0,1fr) minmax(90px,.4fr)}
+.captureFinder .captureField{display:grid;gap:2px;min-width:0;margin:0;color:var(--dim,var(--muted));font-size:12px}
+.captureFinder .captureField :is(input,select){width:100%;font-size:14px}
+.captureFinder .captureRange,.captureFinder .captureStatus{font-size:12px;color:var(--dim,var(--muted));margin:4px 0}
+.captureFinder .captureStatus{color:var(--nt-primary)}
+.captureFinder .captureResults li,.captureFinder .captureConfirm{overflow-wrap:anywhere;padding:7px 5px;border-top:1px solid var(--line)}
+.captureFinder .captureResults li small{color:var(--dim,var(--muted))}
+.captureFinder .captureResults li p{font-size:14px;margin:3px 0 4px}
+.captureFinder .capturePromote{color:var(--nt-primary);font-size:12px}
+.captureFinder .captureConfirm{margin:8px 0;background:var(--nt-surface-container);border-radius:8px}
+.captureFinder .captureConfirm>.captureActions{justify-content:flex-end;margin:5px 0 0}
+.captureFindButton{color:var(--nt-primary);font-weight:600;padding:4px 9px;font-size:12px}
+@media(max-width:420px){.captureFinder .captureField input{font-size:16px}}
+
+.captureFinder .captureTabs{display:flex;gap:4px;padding:3px;background:var(--nt-surface-container);border-radius:9px;margin-bottom:8px}
+.captureFinder .captureTabs button{flex:1;background:none;border-color:var(--line);color:var(--dim,var(--muted));font-weight:600}
+.captureFinder .captureTabs button[aria-pressed=true]{background:var(--page,var(--bg));color:var(--nt-primary);border-color:var(--line)}
+.captureFinder .captureResults li{padding:9px 1px;border-color:var(--line)}
+.captureFinder .captureResults li>p{color:var(--fg,var(--ink));font-size:15px;line-height:1.4;font-weight:650;margin:0 0 3px}
+.captureFinder .captureMeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;line-height:1.4}
+.captureFinder .captureMeta small{font-size:11px;min-width:0;overflow-wrap:anywhere}
+.captureFinder .captureKind294{font-size:11px;font-weight:650;color:var(--dim,var(--muted))}
+.captureFinder li[data-capture-kind=progress] .captureKind294{color:var(--nt-primary)}
+.captureFinder .captureDisposition{font-size:11px;padding:1px 5px;border-radius:5px;border:1px solid var(--line);color:var(--dim,var(--muted))}
+.captureFinder li[data-disposition=pending] .captureDisposition{background:color-mix(in srgb,var(--nt-primary) 9%,var(--nt-surface));color:var(--nt-primary);border-color:var(--line)}
+.captureFinder .captureRowActions{display:flex;flex-wrap:wrap;gap:3px 7px;margin-top:5px}
+.captureFinder .captureRowActions button{background:none;border-color:var(--line);color:var(--nt-primary);padding-inline:6px;font-size:12px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.captureFinder .captureRowActions .captureTask{background:color-mix(in srgb,var(--nt-primary) 8%,var(--nt-surface));border-color:var(--line);text-decoration:none}
+.captureFinder li>.captureConfirm{margin:4px 0 1px;padding:7px 8px;border:1px solid var(--line)}
+.captureFinder li>.captureConfirm>p:empty{display:none}
+.roundResultEditor summary{margin-top:5px;border-top:1px solid var(--line)}
+.roundResultEditor .researchHint{margin-bottom:3px}
+
+.captureFinder .captureField{grid-template-columns:minmax(0,1fr);width:100%;justify-content:stretch;align-items:stretch}
+.captureFinder .captureField :is(input,select){display:block;max-width:none}
+.captureFinder #captureFinderTitle:focus{outline:none}
+.captureFinder .captureTabs :is(.captureFilterJump295,.captureExit295){flex:0 0 auto;color:var(--nt-primary);padding-inline:8px}
+.captureFinder .captureRange{overflow-wrap:anywhere}
+.captureFinder .captureFilters295{border-top:1px solid var(--line);margin-top:6px}
+.captureFinder .captureFilters295>summary{cursor:pointer;min-height:44px;align-content:center;color:var(--nt-primary)}
+.captureFinder .captureFilters295>button{margin-block-start:3px}

@@ -1,0 +1,29 @@
+/* Standard (non-immersive) clock: one quiet track, same dimensions in every state. */
+body:not(.zen) #timerPane #dial,body:not(.zen) #timerPane[data-ready-clock291="true"] #dial{
+ --dialTrack292:var(--line);
+ width:min(100%,208px);margin-block:8px 16px;background:none;box-shadow:none;
+}
+@supports (color:color-mix(in srgb,currentColor 24%,currentColor)){
+ body:not(.zen) #timerPane #dial,body:not(.zen) #timerPane[data-ready-clock291="true"] #dial{--dialTrack292:color-mix(in srgb,var(--accent) 24%,var(--page))}
+}
+body:not(.zen) #timerPane #dial::before,body:not(.zen) #timerPane[data-ready-clock291="true"] #dial::before{
+ inset:0;border:3px solid var(--dialTrack292);background:none;box-sizing:border-box;
+}
+body:not(.zen) #timerPane:is([data-mode=running],[data-mode=paused],[data-mode=rest]) #dial::after{
+ --dialClear292:transparent;
+ content:"";position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(var(--track,var(--accent)) var(--turn,0deg),transparent 0);
+ -webkit-mask:radial-gradient(farthest-side,var(--dialClear292) calc(100% - 5.5px),currentColor calc(100% - 4.5px));
+ mask:radial-gradient(farthest-side,var(--dialClear292) calc(100% - 5.5px),currentColor calc(100% - 4.5px));
+ pointer-events:none;
+}
+body:not(.zen) #timerPane #dial:not([data-wide291="true"]) #digits{
+ font-size:clamp(46px,5.65vw,64px);line-height:1.08;font-variant-numeric:tabular-nums;
+}
+body:not(.zen) #timerPane #dialNote{margin-block-start:5px}
+@media(max-width:760px){
+ body:not(.zen) #timerPane #dial,body:not(.zen) #timerPane[data-ready-clock291="true"] #dial{
+  width:min(100%,36dvh,176px);margin-block:5px 14px;
+ }
+ body:not(.zen) #timerPane #dial:not([data-wide291="true"]) #digits{font-size:clamp(34px,12.2vw,46px)}
+}

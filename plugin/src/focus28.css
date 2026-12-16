@@ -1,0 +1,18 @@
+#currentBlock28{width:100%;min-height:44px;text-align:left;margin-block:8px;color:var(--nt-primary);border-color:var(--nt-outline-variant)}
+#historicalToggle28{min-height:44px;padding-inline:4px;font-size:.8125rem}
+#timeAxis .planRange28:focus-visible{outline:2px solid var(--nt-primary);outline-offset:1px}
+#historicalTrack28[hidden],#historicalPlan28[hidden]{display:none}
+#historicalPlan28{margin-block:4px 8px}
+#historicalPlan28 small{display:block;margin-block:3px}
+#historicalTrack28{position:relative;height:30px;width:100%;border:1px solid var(--nt-outline-variant);border-radius:6px;background:var(--nt-surface)}
+#historicalTrack28 .planRange28{position:absolute;height:100%;top:0;margin:0;min-width:0;padding:0;background:transparent;border:2px dashed var(--nt-primary);border-radius:4px}
+#correctionRows28{margin-block:8px}
+#correctionRows28 button,#later28{min-height:44px}
+#correctionRows28 button{width:100%;text-align:left;margin-block:4px}
+.focusSheet28{padding:0}
+.focusSheet28 section{padding:16px}
+.focusSheet28 .fields28,.focusSheet28 .buttons28{display:flex;gap:8px;flex-wrap:wrap}
+.focusSheet28 label{display:flex;flex-direction:column;gap:6px}
+.focusSheet28 label span{font-size:.92em}
+.focusSheet28 input,.focusSheet28 button{min-height:44px}
+.focusSheet28 [role=status]{color:var(--nt-on-warn)}

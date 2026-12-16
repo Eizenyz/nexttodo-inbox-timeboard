@@ -1,0 +1,37 @@
+.focusRailQuick:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;box-sizing:border-box;color:var(--fg,var(--ink));background:var(--nt-surface-container);border:1px solid var(--line);border-radius:10px;padding:4px 6px;min-width:0}
+.focusRailQuick [hidden]{display:none!important}
+.focusRailQuick .quickStrip{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:4px;min-width:0}
+.focusRailQuick .quickOwner{min-width:0;display:grid;line-height:1.24;padding-inline-start:4px}
+.focusRailQuick .quickOwner strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.focusRailQuick .quickOwner small{color:var(--dim,var(--muted));font-size:11px}
+.focusRailQuick .quickDigits{white-space:nowrap;font-size:15px;letter-spacing:-.025em;padding:0 3px;font-variant-numeric:tabular-nums}
+.focusRailQuick button,.focusRailQuick input{min-height:44px;margin:0;font:inherit}
+.focusRailQuick button{white-space:nowrap;font-size:12px;padding:5px 7px;border:1px solid var(--line);background:var(--nt-surface);color:var(--fg,var(--ink));border-radius:7px;touch-action:manipulation}
+.focusRailQuick button:disabled{opacity:.55}
+.focusRailQuick .quickNew{color:var(--nt-primary);font-weight:650}
+.focusRailQuick .quickComposer{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;align-items:center}
+.focusRailQuick .quickComposer input{min-width:0;width:100%;padding:5px 7px;background:var(--nt-surface);border:1px solid var(--line);border-radius:7px;color:var(--fg,var(--ink))}
+.focusRailQuick .quickClose{min-width:39px;font-size:19px}
+.focusRailQuick .quickProgress294{color:var(--nt-primary)}
+.focusRailQuick .quickHint295{grid-column:1/-1;color:var(--dim,var(--muted));font-size:.75rem;line-height:1.3;padding-inline:2px}
+.focusRailQuick .quickNotice{margin:0;padding:2px 5px 4px;color:var(--dim,var(--muted));font-size:12px;overflow-wrap:anywhere}
+.focusRailQuick :is(button,input):focus-visible{outline:2px solid var(--nt-primary);outline-offset:-2px}
+.timerOpen:not(.menu) #hideTimer{display:inline-flex;align-items:center;justify-content:center}
+#journalFocusRail{grid-column:1/-1;position:sticky;top:0;z-index:4;order:-1}
+#boardFocusRail{grid-column:1/-1;border-radius:0;min-height:50px}
+#board[data-focus-active="yes"]{grid-template-rows:auto minmax(0,1fr)}
+#board[data-focus-active="yes"] #inbox #focusDesk{display:none}
+#board[data-focus-modal="yes"] #boardFocusRail{visibility:hidden}
+body[data-quick-timer="yes"]:not(.timerOpen) #showTimer{display:none}
+
+@media(max-width:760px){
+  #board[data-focus-active="yes"]{grid-template-rows:auto auto minmax(0,1fr)}
+  #board[data-focus-active="yes"] #focusMobile{display:none}
+  #board[data-focus-active="yes"] #compactViews{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .focusRailQuick .quickStrip{gap:3px}
+  .focusRailQuick .quickStrip button{min-width:40px;padding-inline:5px}
+  .focusRailQuick .quickDigits{font-size:14px}
+  .focusRailQuick .quickComposer input{font-size:16px}
+}

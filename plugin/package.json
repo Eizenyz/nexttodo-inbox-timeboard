@@ -1,0 +1,16 @@
+{
+  "name": "nexttodo-inbox-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && nexttodo-plugin build",
+    "check": "nexttodo-plugin check",
+    "test": "node focus-journal297-checks.mjs"
+  },
+  "devDependencies": {
+    "@nexttodo/plugin": "1.1.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.5",
+    "playwright-core": "^1.53.0"
+  }
+}
