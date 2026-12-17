@@ -74,6 +74,7 @@ export function installStudio(pick:(d:string)=>void,start:(id:string)=>boolean){
    set("dailyCount21",(wasPartial?tr("已读 ","Partial "):"")+(daily<0?"—":daily)+" / "+(goalOK?goal:"—")+tr(" 轮"," rounds"));
    const fill=goalOK&&daily>0?Math.min(1,daily/goal):0;
    el("dailyFill21").style.width=fill*100+"%";
+   set("gardenRatio",goalOK&&daily>=0&&!wasPartial?Math.round(100*daily/goal)+"%":"—");
    root.style.setProperty("--goal",String(goalOK&&goal<=16?goal:1));
  }
  let readGoalRev=0;

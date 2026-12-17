@@ -1,4 +1,10 @@
+import {linkCalendar} from "./link-calendar";
+import {weekView} from "./week2";
+import {allowSlot} from "./calendar-gaps2911";
 import "./style.css";
+import {garden,gardenTone,ink} from "./garden";
+import {freeTimes,stillFree,validGapMinutes} from "./calendar-gaps2911";
+import {actualTrack} from "./calendar-actual2911";
 import {cardProgress} from "./card24";
 const paintCards=cardProgress();
 import "./capture-desk.css";
@@ -13,7 +19,7 @@ import { dueFlag, drawDeadlines, refreshOverdue } from "./deadlines";
 import { automatic, planReason, readPlans, showCalendarPlan, currentEntries, planButton, planView, type Mode } from "./plans";
 import { planDay, slotOf, validDay, validPlan, matches, duration, slotAt, newSlotKey, freeKey, entryByKey, entries, dated, loose, preferred, bare, pastSlot, pendingSlot, sameTime, type Plans, type Plan, type Entry, type Slot } from "./meta";
 import type { NtError } from "@nexttodo/plugin";
-import { Board, dateOf, today, plus, time, minutes, tr, dayIntervals, overlaps, lanes, esc, type Interval, type Item, type Scope } from "./data";
+import { Board, dateOf, today, plus, time, minutes, tr, dayIntervals, overlaps, lanes, originalPoint, esc, type Interval, type Item, type Scope, type NativePoint } from "./data";
 const el=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>el(id) as HTMLInputElement;
 const btn=(id:string)=>el(id) as HTMLButtonElement;
@@ -32,6 +38,7 @@ const icon=(name:keyof typeof paths)=>`<svg aria-hidden="true" width="19" height
 const label=(s:string)=>`title="${esc(s)}" aria-label="${esc(s)}"`;
 const clockLabel=(day:string)=>day===today()?tr("今天","Today"):day===plus(today(),1)?tr("明天","Tomorrow"):day.slice(5).replace("-","/");
 const px=96/60;
+const actual2911=actualTrack(btn("actualToggle2911"),el("actualTrack2911"),el("actualSummary2911"),px);
 let calendar:"day"|"month"="day", month=monthOf(today()), draftDue:string|undefined, composing=false;
 let left:"plan"|"inbox"="plan", plans:Plans=new Map(), rawPlans:Plans=new Map(), lastToday=today();
 const listScroll={plan:0,inbox:0};
@@ -63,16 +70,21 @@ const reviewCaption=(r:Recovery)=>r.prior?
   coords(r.prior.value)+tr("。先核对，不会自动重试。",". Check first; no automatic retry."):
   tr("尚未确认原生写入；先核对，避免重复","Native write unconfirmed; check before creating a duplicate");
 let recovery:Recovery|undefined;
+let latestNativeResize:{day:string;text:string}|undefined, nativeResizeStatusTimer:number|undefined;
 let restore:{key:string;before?:Plan;after?:Plan;copy?:boolean}|undefined;
 let copyOffer:BlockRef|undefined, choosing:string|undefined, locatedKey:string|undefined;
 let locationRequest=0, highlightTimer:number|undefined;
-let editingEntry:Entry|undefined, copying=false, addingStage=false;
+let editingEntry:Entry|undefined, copying=false, addingStage=false, editingPoint:NativePoint|undefined;
 let stages=new Map<string,Stage[]>(), progress:DayProgress=new Map();
 let progressDay:string|undefined, progressPending:string|undefined, progressSerial=0, progressFailed:string|undefined;
 let stageChooser:string|undefined;
 let finishFeedback:{id:string,result:FinishResult}|undefined;
 let pendingFinish:string|undefined;
 const openLabel=()=>tr("打开原事项","Open original task");
+const pointAction=()=>tr("排计划时段","Schedule a time block");
+function schedulablePoint(b:Board,t:Item,d:string){
+  return !t.due&&!protectedNative(b,t)&&scoped(b,t)?originalPoint(t,d):undefined;
+}
 const scoped=(b:Board,t:Item)=>nt.context.place!=="view"||!scope||b.parents(t.folder_id).some(f=>f.id===scope);
 function show(s:string,undo=false,view?:BlockRef,pending?:Recovery){
   recovery=pending;
@@ -94,7 +106,7 @@ function failure(err:unknown) {
 }
 function init(){
   document.documentElement.lang=tr("zh-CN","en");
-  document.documentElement.dataset.tone=nt.context.theme.dark?"dark":"light";
+  gardenTone();garden("boardFocusRail");
   for(const [id,key,name] of [
     ["add","add",tr("添加事项","Add task")],["refresh","refresh",tr("刷新","Refresh")],
     ["prev","prev",tr("前一天","Previous day")],["next","next",tr("后一天","Next day")],
@@ -112,6 +124,9 @@ function init(){
   el("quickArrange").setAttribute("aria-label",tr("快捷安排","Schedule shortcuts"));
   el("dayMode").textContent=tr("日","Day");el("monthMode").textContent=tr("月","Month");
   el("undo").textContent=tr("撤销","Undo");
+  el("findGap2911").textContent=tr("找空档","Find free time");
+  el("gapMinutesLabel2911").textContent=tr("需要多少分钟？","Minutes needed");
+  el("gapHint2911").textContent=tr("仅新增插件计划；原事项、提醒和已有时段不变。","Adds a plugin plan only. Original tasks, reminders and existing blocks are unchanged.");
   el("recoverNative").textContent=tr("核对并保留","Check and keep");
   el("viewSlot").textContent=tr("查看这段","Show block");
 
@@ -139,7 +154,7 @@ function renderTask(t:Item,depth:number,mode:Mode="inbox",previous?:Entry){
   const native=t.start?tr("原开始 ","Native start ")+clockLabel(t.start)+" "+(t.start_time??""):"";
   const details=[former,project,lock,native,pre?tr("等 "+pre+" 项","Waiting for "+pre):"",due?tr("截止 ","Due ")+clockLabel(due.date)+" "+(due.time??""):""].filter(Boolean).join(" · ");
   const start=multi?tr("已排 "+count+" 段",count+" blocks"):slot?(slot.day===day?"":clockLabel(slot.day)+" ")+(copying&&slot.day!==day?clockLabel(slot.day)+" ":"")+slot.from+"–"+slot.to:"";
-  return `<div class="task row${lock?" locked":""}" ${auto?'data-auto="true"':""} data-id="${esc(t.id)}" ${previous?`data-key="${esc(previous.key)}"`:""} ${!previous&&all.length>1?'data-multi="true"':""} style="--depth:${Math.min(depth,4)}">
+  return `<div class="task row garden${ink(t.id)}${lock?" locked":""}" ${auto?'data-auto="true"':""} data-id="${esc(t.id)}" ${previous?`data-key="${esc(previous.key)}"`:""} ${!previous&&all.length>1?'data-multi="true"':""} style="--depth:${Math.min(depth,4)}">
     <button class="mainTask" data-open ${label(openLabel()+" · "+t.title+(!previous&&all.length>1?tr(" · 编辑或拖动现有时间块"," · Edit or drag an existing time block"):"")+(lock?" · "+lock:""))}>
       ${icon("drag")}<span class="title">${esc(t.title)}<small class="time24" hidden></small>${details||reason?`<small>${reason?`<span class="planReason">${esc(reason)}</span>`:""}${reason&&details?" · ":""}${esc(details)}</small>`:""}</span>
     </button>
@@ -194,6 +209,7 @@ function draw(){
   }
   paintCards();
   const inMonth=calendar==="month";
+  actual2911.update(inMonth?undefined:day);
   const caption=inMonth?monthCaption(month):new Date(day+"T12:00:00").toLocaleDateString(tr("zh-CN","en-US"),{year:"numeric",month:"short",day:"numeric",weekday:"short"});
   const short=inMonth?caption:new Date(day+"T12:00:00").toLocaleDateString(tr("zh-CN","en-US"),{month:"short",day:"numeric",weekday:"short"});
   el("date").innerHTML=`<span class="dateFull">${esc(caption)}</span><span class="dateShort">${esc(short)}</span>${icon("down")}`;
@@ -232,25 +248,40 @@ function draw(){
     const kind=chosen?tr("计划","Plan"):t.due?.date===day&&!t.due.time?tr("原截止","Native deadline"):tr("原事项","Task");
     return `<button class="chip ${chosen?"soft":"native"}${locatedKey===(chosen?.key??"native:"+t.id)?" located":""}" data-id="${esc(t.id)}" data-key="${esc(chosen?.key??"native:"+t.id)}" ${edit?"data-edit":"data-open"} ${label(action+" · "+kind+" · "+t.title+" · "+b.path(t.folder_id))}><strong>${esc(t.title)}</strong>${dueFlag(t,day)}<small>${kind}</small>${origin(t,b)}</button>`;
   }).join("")||`<span class="emptyDayDrag">${tr("拖到这里，只安排日期","Drop here for a date-only plan")}</span><span class="emptyDayTap">${tr("未指定时间的事项显示在这里","Date-only tasks appear here")}</span>`;
-  el("blocks").innerHTML=blocks.map(({t,start,end,col,cols,until,soft,key})=>{
+  el("blocks").innerHTML=blocks.map(({t,start,end,col,cols,until,soft,key,originalStart})=>{
     const editable=soft&&!b.reason(t)&&scoped(b,t);
-    const motion=!soft&&!!until&&modeReady&&mode==="native"&&scoped(b,t)&&!!nativeSpan(t)&&!protectedNative(b,t);
-    const kind=soft?tr("计划","Plan"):tr("原事项","Task");
-    const stampTime=time(start)+(until?" – "+time(until):" · "+tr("起点","Start"));
+    const editableByKeys=editable&&!pendingSlot(entryByKey(plans,t.id,key)?.value);
+    const motion=!soft&&until!==undefined&&modeReady&&mode!=="plugin"&&scoped(b,t)&&!!nativeSpan(t)&&!protectedNative(b,t);
+    const canPull=until===undefined&&!!schedulablePoint(b,t,day);
+    const kind=motion&&mode==="sync"?tr("已联动","Linked"):originalStart?tr("计划 · 原开始","Plan · Native start"):soft?tr("计划","Plan"):until===undefined?tr("原开始","Native start"):tr("原生日程","Native schedule");
+    const stampTime=time(start)+(until===undefined?"":" – "+time(until));
     const deadline=t.due?.date===day?" · "+tr("截止 ","Due ")+(t.due.time??tr("当日","this day")):"";
-    const action=motion?tr("普通拖动改真实截止；Ctrl 拖动给同一事项加一段；点击打开原事项","Drag to change the real deadline; Ctrl-drag adds a segment; click to open"):
-      editable?tr("编辑计划时段","Edit time block"):openLabel();
+    const nativeHint=soft||until===undefined?"":motion?
+      tr("拖正文移动，拖上边改开始，拖下边改截止，松手即保存；Esc 取消；Ctrl+拖动另排一段","Drag the body to move the original. Drag the bottom to change the actual deadline. Release to save, Escape to cancel. Ctrl-drag adds a plan segment."):
+      b.reason(t)||(!nativeSpan(t)?tr("仅支持移动当天完整时段","Only complete day ranges can be moved"):
+      protectedNative(b,t)?tr("这段有共享或特殊规则，请在原事项调整。","Shared or special dates. Edit the original task."):
+      tr("仅插件计划模式不移动原生日程，点开原事项可调整","Plugin-only mode does not move native ranges; open the original to edit"));
+    const action=nativeHint||(editable?tr("编辑计划时段","Edit time block")+(editableByKeys?tr("；Shift + 空格可移动","; Shift + Space to move"):""):openLabel());
     const tip=[t.title,kind,stampTime,b.path(t.folder_id),action].join(" · ")+deadline;
-    return `<article class="block ${soft?"soft":"native"}${editable?"":" locked"} ${until?"span":"point"}${locatedKey===key?" located":""}" data-id="${esc(t.id)}" data-key="${esc(key)}" ${motion?"data-native-motion":""}
+    const pointTip=pointAction()+" · "+t.title+" · "+stampTime+" · "+
+      tr("下拉或点击设置时长，只存计划，不设原事项截止","Pull down or click to set a duration without changing the original deadline");
+    return `<article class="block garden${ink(t.id)} ${soft?"soft":"native"}${editable?"":" locked"} ${until===undefined?"point startPoint298":"span"}${locatedKey===key?" located":""}" data-id="${esc(t.id)}" data-key="${esc(key)}" ${motion?"data-native-motion":""} ${canPull?"data-point-arrange":""}
       style="top:${start*px}px;height:${(end-start)*px-3}px;left:calc(${100*col/cols}% + ${col?4:0}px);width:calc(${100/cols}% - ${col?8:4}px)">
-      <button class="inner" ${editable?"data-edit":"data-open"} ${label(tip)}><span class="headline"><strong>${esc(t.title)}</strong>${flagKeys.get(t.id)===key?dueFlag(t,day):""}</span><span class="kind">${kind}</span><span class="detail"><time>${stampTime}</time>${origin(t,b)}</span></button>
+      <button class="inner" ${editable?"data-edit":"data-open"} ${editableByKeys?'data-keys-move="true" aria-keyshortcuts="Shift+Space"':""} ${label(tip)}><span class="headline">${motion?`<span class="nativeGrip299" aria-hidden="true">${icon("drag")}</span>`:""}<strong>${esc(t.title)}</strong>${flagKeys.get(t.id)===key?dueFlag(t,day):""}</span><span class="kind">${kind}</span><span class="detail"><time>${stampTime}</time>${origin(t,b)}</span></button>
       ${stageControl(t,key)}
+      ${motion||editableByKeys?`<button type="button" class="resize top202" data-top202 ${motion?"data-open":"data-edit"} ${label(tr("拖动上边调整开始时间","Drag top to change start")+" · "+t.title)}></button>`:""}
       ${editable?`<button class="resize" data-resize ${label(tr("调整计划时长","Resize plan")+" · "+t.title)}></button>`:""}
+      ${motion?`<button type="button" class="resize nativeResize299" data-native-resize data-open ${label(tr("拖动底边调整真实截止，松手保存；原提醒按新截止计时","Drag the bottom to change the actual deadline and release to save. Existing due reminders follow the new deadline.")+" · "+t.title)}></button>`:""}
+      ${canPull?`<button type="button" class="pointArrange298" data-point-plan ${label(pointTip)}>${pointAction()} <span aria-hidden="true">↕</span></button>`:""}
     </article>`;
   }).join("");
   decorateProgress();updateNow();
   if(narrow.matches)restoreTimeline();
-  else if(first){el("scroll").scrollTop=7*96;first=false}
+  else if(first){
+    const view=el("scroll"),now=new Date();
+    const minute=day===today()?now.getHours()*60+now.getMinutes():periods[0]?.start??480;
+    view.scrollTop=Math.max(0,15+minute*px-view.clientHeight*.38);first=false
+  }
 }
 const timelineKey=()=>calendar==="month"?"m:"+month:day;
 const timelineSurface=(key:string)=>el(key.startsWith("m:")?"month":"scroll");
@@ -291,10 +322,11 @@ function updateNow(){
   const now=new Date();
   refreshOverdue(now);
   el("now").hidden=day!==dateOf(now);
+  el("now").dataset.time=time(now.getHours()*60+now.getMinutes());
   el("now").style.top=(now.getHours()*60+now.getMinutes())*px+"px";
 }
 function applySnapshot(b:Board,snapshot:Plans):Recovery|undefined {
-  board=b;rawPlans=snapshot;plans=new Map();
+  board=b;focusClock.paintRail();rawPlans=snapshot;plans=new Map();
   let review:Recovery|undefined;
   for(const [id,list] of snapshot){
     const t=b.tasks.get(id);if(!t)continue;
@@ -309,13 +341,13 @@ function applySnapshot(b:Board,snapshot:Plans):Recovery|undefined {
   return review;
 }
 async function refresh(){
-  if(drag||writing){repaint=true;return}
+  if(drag||writing||keyMove){repaint=true;return}
   const id=++loadId;
   try{
     const b=new Board(await nt.data());
     const [snapshot,pref,ticket]=await Promise.all([readPlans(b),readMode().catch(()=>null),readDragTicket().catch(()=>undefined)]);
     if(id!==loadId)return;
-    if(drag||writing){repaint=true;return}
+    if(drag||writing||keyMove){repaint=true;return}
     const current=today();
     if(current!==lastToday&&day===lastToday&&!dialog.open&&!chooser.open){
       day=current;listScroll.plan=0;if(left==="plan")el("list").scrollTop=0;
@@ -323,7 +355,7 @@ async function refresh(){
     lastToday=current;
     if(!modeUpdating){mode=pref??"plugin";modeReady=pref!==null;modeLoadFailed=pref===null;}
     const review=applySnapshot(b,snapshot);
-    draw();requestProgress(true);
+    draw();requestProgress(true);actual2911.invalidate();
     if(el("notice").hidden){
       if(ticket)show(dragReviewText(ticket),false,undefined,{id:ticket.source,target:ticket.slot,drag:ticket});
       else if(review)show(reviewCaption(review),false,undefined,review);
@@ -341,24 +373,26 @@ async function persist(key:string,value:Plan|undefined){
   if(value===undefined)await nt.storage.remove(key);
   else await nt.storage.set(key,value);
 }
-async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,source:"clock"|"pick"|"remove"|"roll"|"copy"|"recover"|"stage-native"|"stage"="clock",nativeSource?:Slot){
+async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,source:"clock"|"pick"|"remove"|"roll"|"copy"|"recover"|"stage-native"|"stage"|"start-point"|"keyboard"|"free-gap"="clock",nativeSource?:Slot,point?:NativePoint,selectSaved=false,explicitLink=false){
   if(writing||drag||(target!==undefined&&!validPlan(target)))return;
-  const copying=source==="copy"||source==="stage-native", extra=copying||source==="stage", expected=entry?.value;
+  const anchored=source==="start-point", gap=source==="free-gap";
+  const copying=source==="copy"||source==="stage-native", extra=copying||source==="stage"||anchored||gap, expected=entry?.value;
   if(target!==undefined)target=bare(target); // don't propagate rights to copies or new shapes
   const pending=entry&&reviewOf(t.id,entry.key,entry.value);
   if(pending){
     if(dialog.open)dialog.close();
     show(reviewCaption(pending),false,undefined,pending);return;
   }
-  if(!extra&&sameTime(expected,target)){if(dialog.open)dialog.close();return}
+  if(!explicitLink&&!extra&&sameTime(expected,target)){if(dialog.open)dialog.close();return}
   let key=extra?newSlotKey(t.id):entry?.key??freeKey(rawPlans,t.id);
-  const started=today(), toDay=planDay(target), isClock=source==="clock"||extra||source==="recover";
+  const started=today(), toDay=planDay(target), isClock=source==="clock"||source==="keyboard"||extra||source==="recover";
   const past=pastSlot(expected), toSlot=slotOf(target);
   const durable:Promotion|undefined=entry&&past&&toSlot&&source==="clock"?
     {key,before:past,pending:{day:past.day,from:past.from,to:past.to,pending:toSlot}}:undefined;
   const auto=modeReady&&mode==="native"&&target!==undefined&&(!entry||!!durable)&&(source==="clock"||source==="pick");
   const offerView=narrow.matches&&(source==="clock"||source==="pick");
   let keep:Recovery|undefined=source==="recover"&&target?{id:t.id,target}:undefined;
+  let selected:BlockRef|undefined;
   writing=true;
   try{
     const live=new Board(await nt.data()), now=live.tasks.get(t.id);
@@ -368,20 +402,52 @@ async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,sourc
     }
     if(extra){
       const slot=slotOf(target), previous=nativeSource??slotOf(expected), native=nativeSpan(now);
+      const anchor=point&&schedulablePoint(live,now,point.day);
+      if(anchored&&(!anchor||anchor.from!==point?.from||now.folder_id!==t.folder_id)){stale();return}
       if(!slot||copying&&(!previous||duration(slot)!==duration(previous))){
         problem(tr("请选择具体时段，分段不能只记日期。","Choose a specific time range; a segment cannot be date-only."));return;
       }
       const all=await currentEntries(t.id);
       if(source==="stage-native"&&(!nativeSource||!sameTime(native,nativeSource))||
         source==="copy"&&(!entry||!matches(all.find(p=>p.key===entry.key)?.value,expected))){stale();return}
-      if(native?.day===slot.day&&native.from===slot.from||
-        all.some(p=>{const other=slotOf(p.value);return other?.day===slot.day&&other.from===slot.from})){
+      const duplicate=all.find(p=>{const other=slotOf(p.value);return other?.day===slot.day&&other.from===slot.from});
+      if(duplicate&&anchored){
+        if(dialog.open)dialog.close();
+        const review=reviewOf(t.id,duplicate.key,duplicate.value);
+        if(review){show(reviewCaption(review),false,undefined,review);return}
+        selected={id:t.id,key:duplicate.key,expected:duplicate.value};
+        show(tr("此时已有计划，未重复新增。","A plan already exists here. No duplicate was added."),!!restore,selected);return;
+      }
+      if(native?.day===slot.day&&native.from===slot.from||duplicate){
         problem(tr("该事项在这个日期和时刻已有时间块，请换个开始时间。","This task already has a block at that date and start. Choose a different start."));return;
       }
+    }else if((source==="keyboard"||source==="clock"&&toSlot&&originalPoint(now,toSlot.day))&&entry&&toSlot&&
+      (slotOf(expected)?.day!==toSlot.day||slotOf(expected)?.from!==toSlot.from)){
+      const already=(await currentEntries(t.id)).some(p=>{
+        const at=slotOf(p.value);return p.key!==entry.key&&at?.day===toSlot.day&&at.from===toSlot.from;
+      });
+      if(already){problem(tr("该事项在这个时刻已经有另一段计划，未移动。","Another segment starts here. This block was not moved."));return}
     }
     if(!entry&&!extra&&target&&key.startsWith("plan:")&&await priorSegmentMark(t.id,key))key=newSlotKey(t.id);
     const before=extra?undefined:expected;
     if(!matches(await nt.storage.get(key),before)){stale();return}
+    if(toSlot&&!gap&&!await allowSlot(toSlot,extra?undefined:entry?.key)){problem("未更改，时间冲突或日程已变化。");return}
+    if(!matches(await nt.storage.get(key),before)){stale();return}
+    const single=entries(rawPlans,t.id).length===(entry?1:0);
+    const primary=nativeSpan(t);
+    const sync=modeReady&&mode==="sync"&&toSlot&&(explicitLink||
+      (single&&!copying&&(!primary||entry&&planMatchesNative(t,entry.value))&&(!extra||!entry&&!primary)));
+    if(sync&&toSlot){
+      if(gap&&!await stillFree(live,toSlot)){problem("空档已变化，请刷新。");return}
+      try{
+        if(!await linkCalendar(t,entry,toSlot,(b,x)=>scoped(b,x)&&(!dialog.open||editing?.id===t.id)))return;
+      }catch(err){problem(err instanceof Error?err.message:"未能核对日历，请刷新。");return}
+      if(dialog.open)dialog.close();
+      restore=undefined;day=toSlot.day;calendar="day";
+      el("undo").hidden=true;
+      showNativeResizeSaved(toSlot,tr("已联动原生日历","Calendar linked"));
+      return;
+    }
     let nativeNote="";
     if(auto&&target){
       if(nativeDates(now))nativeNote=tr("原事项已有日期，本次只存插件","Original already has dates; plugin only");
@@ -411,7 +477,9 @@ async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,sourc
               show(success+" · "+tr("旧插件记录尚未清理，可核对后清理。","Check and clean up the retained plugin record."),false,undefined,review);return;
             }
           }
-          show(success,false,offerView?{id:t.id,key:"native:"+t.id,expected:target,native:true}:undefined);return;
+          const ref:BlockRef={id:t.id,key:"native:"+t.id,expected:target,native:true};
+          if(selectSaved&&slot)selected=ref;
+          show(success,false,offerView?ref:undefined);return;
         }
         if(result.kind==="unknown"){
           if(dialog.open)dialog.close();
@@ -444,6 +512,14 @@ async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,sourc
         if(result.kind==="fallback")keep={id:t.id,target};
       }
     }
+    if(anchored&&point){
+      const latest=new Board(await nt.data()), item=latest.tasks.get(t.id);
+      if(!item||item.folder_id!==t.folder_id||schedulablePoint(latest,item,point.day)?.from!==point.from){stale();return}
+    }
+    if(gap&&(!toSlot||!await stillFree(live,toSlot))){
+      problem(tr("这个空档已经变化，未保存。请重新选择。","This time is no longer free; nothing was saved. Pick another."));
+      if(dialog.open)void showGaps2911(true);return;
+    }
     if(!matches(await nt.storage.get(key),before)){stale();return}
     await persist(key,target);
     if(dialog.open)dialog.close();
@@ -454,19 +530,22 @@ async function savePlan(t:Item,entry:Entry|undefined,target:Plan|undefined,sourc
     restore={key,before,after:target,copy:extra};
     if(toDay&&!extra)day=toDay;
     const slot=slotOf(target);
+    if((selectSaved||anchored)&&slot)selected={id:t.id,key,expected:target};
     const saved=slot?(extra?tr("已加一段（同一事项） ","Added a segment to this task "):tr("计划 ","Planned "))+(extra&&slot.day!==day?clockLabel(slot.day)+" ":"")+slot.from+"–"+slot.to:
       toDay?tr("计划日 ","Planned ")+toDay.slice(5).replace("-","/"):
       tr("已移除这段计划，其他时间块和原事项保留。","Removed this plan only; other blocks and the original task remain.");
-    const warning=slot?conflictText(dayIntervals(live.tasks.values(),slot.day,plans),key,t.id,minutes(slot.from),minutes(slot.to)):"";
-    show(saved+(nativeNote?" · "+nativeNote:!copying&&target&&!entry?tr(" · 仅插件"," · Plugin only"):"")+(warning?" · "+warning:""),true,extra?{id:t.id,key}:offerView&&target?{id:t.id,key,expected:target}:undefined);
+    const warning=slot&&!gap?conflictText(dayIntervals(live.tasks.values(),slot.day,plans),key,t.id,minutes(slot.from),minutes(slot.to)):"";
+    const where=anchored||gap||source==="keyboard"?tr(" · 仅改计划，原事项不变"," · Plan only; original task unchanged"):nativeNote?" · "+nativeNote:!copying&&target&&!entry?tr(" · 仅插件"," · Plugin only"):"";
+    show(saved+where+(warning?" · "+warning:""),true,selected??(extra?{id:t.id,key}:offerView&&target?{id:t.id,key,expected:target}:undefined));
   }catch(e){
+    if(gap&&dialog.open){problem(tr("未能核对或确认保存。请刷新查看计划后再重试。","Could not verify the schedule or save. Refresh and check plans before retrying."));return}
     if(durable){
       const pending=reviewOf(t.id,key,durable.pending)!;
       show(reviewCaption(pending),false,undefined,pending);
     }
     else if(keep){if(dialog.open)dialog.close();show(tr("未写入原生，暂时也没能保存计划。可以重新核对并保留。","Could not write the original or save the plan yet. Check and keep to recover."),false,undefined,keep);}
     else{if(dialog.open)dialog.close();failure(e)}
-  }finally{writing=false;void refresh()}
+  }finally{writing=false;if(selected)void locateBlock(selected,false,true);else void refresh()}
 }
 function problem(message:string){
   if(dialog.open)el("warning").textContent=message;else show(message,!!restore,copyOffer,recovery);
@@ -524,18 +603,25 @@ async function add(begin=false){
   }catch(e){failure(e)}
   finally{writing=false;void refresh()}
 }
-function editor(t:Item,resize=false,key?:string,newStage=false){
+function editor(t:Item,resize=false,key?:string,newStage=false,point?:NativePoint){
   if(!board||dialog.open||chooser.open)return;
   const reason=board.reason(t);
   if(reason){show(reason);return}
   editing=t;
-  addingStage=newStage;
-  const selected=newStage?undefined:key?entryByKey(plans,t.id,key):clockEntries(t.id)[0]??preferred(plans,t.id,day);
+  resetGaps2911();
+  editingPoint=point;
+  addingStage=newStage||!!point;
+  const selected=addingStage?undefined:key?entryByKey(plans,t.id,key):clockEntries(t.id)[0]??preferred(plans,t.id,day);
   if(key&&!selected){editing=undefined;stale();return}
   el("subject").textContent=t.title;
   el("openOriginal").textContent=openLabel();
   originalInfo(t);
   fillEditor(selected);
+  if(point){
+    const proposed=slotAt(point.day,minutes(point.from),30);
+    input("day").value=point.day;input("at").value=point.from;
+    input("end").value=proposed.to==="24:00"?"00:00":proposed.to;updateEditor();
+  }
   dialog.showModal();
   if(narrow.matches)el("subject").focus();else input(resize?"end":"at").focus();
 }
@@ -583,6 +669,9 @@ function drawQuick(enabled:boolean){
 }
 function updateEditor(){
   const a=input("at").value,b=input("end").value;
+  const gapAllowed=!!editing&&!copying&&!addingStage&&!pendingSlot(editingEntry?.value);
+  el("findGap2911").hidden=!gapAllowed;
+  if(!gapAllowed&&!el("gapPanel2911").hidden)resetGaps2911();
   drawQuick(narrow.matches&&!copying&&!pendingSlot(editingEntry?.value));
   el("quickDate").hidden=addingStage;
   input("end").disabled=!a||copying;
@@ -615,6 +704,11 @@ function updateEditor(){
     }else if(canWrite){native.disabled=false;state.textContent=single}
     else state.textContent=("reason" in due?due.reason:whole&&"reason" in whole?whole.reason:single);
   }
+  if(mode==="sync"&&!native.hidden&&editingEntry&&!pendingSlot(plan)&&slotOf(plan)){
+    native.textContent=tr("联动日历","Link calendar");
+    native.disabled=!sameTime(editorValue(),plan);
+    state.textContent=native.disabled?tr("先保存计划修改，再联动。","Save edits first."):tr("将此段作为原事项的唯一起止时间，后续拖动双向联动。","Use this block as the native schedule.");
+  }
   native.title=state.textContent??"";
   el("removeSlot").textContent=slotOf(editingEntry?.value)?tr("移除这段","Remove this block"):tr("移除计划日","Remove plan day");
   el("startLabel").textContent=copying?tr("复制到日期","Copy to date"):tr("计划日期","Plan date");
@@ -626,11 +720,13 @@ function updateEditor(){
   const firstNative=!copying&&!addingStage&&!!editing&&!nativeDates(editing)&&
     (editingEntry?!!pastSlot(editingEntry.value)&&entries(rawPlans,editing.id).length===1:!entries(rawPlans,editing.id).length)&&modeReady&&mode==="native";
   el("save").textContent=copying||addingStage?tr("保存分段","Save segment"):firstNative?tr("安排到原生日历","Plan on native calendar"):tr("保存计划","Save plan");
+  const linkable=mode==="sync"&&!!a&&!!editing&&!copying&&!addingStage&&entries(rawPlans,editing.id).length===(editingEntry?1:0)&&(!nativeSpan(editing)||!!editingEntry&&planMatchesNative(editing,editingEntry.value));
+  if(linkable)el("save").textContent=tr("保存并联动","Save & link");
   const end=b==="00:00"?"24:00":b;
-  const info=copying||addingStage?tr("给同一事项加一段，不复制原事项，也不写入原生日历。","Add time to this task without copying it or adding a native calendar entry."):
+  const info=linkable?tr("联动后，结束时间就是原事项的截止时间。","End becomes the real deadline.") :copying||addingStage?tr("给同一事项加一段，不复制原事项，也不写入原生日历。","Add time to this task without copying it or adding a native calendar entry."):
     firstNative?(narrow.matches?(a?tr("结束是真实截止；开始前不进「接下来」。","End is a real deadline; hidden from Next until start."):tr("仅设置原事项的截止日期，不设置开始时间。","Sets the original deadline date only, without setting a start.")):tr("首次符合条件时直接写原生，结束即真实截止。","Eligible first plans write one native schedule, with a real deadline.")):
       tr("只保存在插件，不改原事项。","Only the plan changes.");
-  el("warning").textContent=info+(a&&end==="24:00"?tr(" 00:00 表示当天结束。"," 00:00 means end of day."):
+  el("warning").textContent=(editingPoint?tr("只排计划时段，不改原开始，也不设原事项截止。","Plan a time block without changing the native start or adding a deadline."):info)+(a&&end==="24:00"?tr(" 00:00 表示当天结束。"," 00:00 means end of day."):
     a&&!end&&!copying?tr(" 结束留空按 30 分钟，最晚到当天结束。"," Blank end: 30 min, up to midnight."):"");
 }
 async function sourceMenu(){
@@ -901,7 +997,7 @@ el("slotChoices").onclick=e=>{
   void locateBlock({id,key});
 };
 el("viewSlot").onclick=()=>{if(copyOffer)void locateBlock(copyOffer,true)};
-async function locateBlock(ref:BlockRef,fromCopy=false){
+async function locateBlock(ref:BlockRef,fromCopy=false,keepVisible=false){
   if(writing||drag||dialog.open)return;
   const attempt=++locationRequest;
   try {
@@ -926,8 +1022,9 @@ async function locateBlock(ref:BlockRef,fromCopy=false){
     if(node?.classList.contains("block")){
       const scroll=el("scroll");
       const lead=Math.min(64,scroll.clientHeight/3);
-      scroll.scrollTop+=node.getBoundingClientRect().top-scroll.getBoundingClientRect().top-lead;
-      if(!narrow.matches||!fromCopy||!ref.expected)node.querySelector("button")?.focus({preventScroll:true});
+      const blockBox=node.getBoundingClientRect(),scrollBox=scroll.getBoundingClientRect();
+      if(!keepVisible||blockBox.top<scrollBox.top||blockBox.bottom>scrollBox.bottom)scroll.scrollTop+=blockBox.top-scrollBox.top-lead;
+      if((!keepVisible||!narrow.matches)&&(!narrow.matches||!fromCopy||!ref.expected))node.querySelector("button")?.focus({preventScroll:true});
     }else if(node){
       const chips=el("chips");
       chips.scrollLeft+=node.getBoundingClientRect().left-chips.getBoundingClientRect().left-6;
@@ -966,8 +1063,73 @@ function updatePlan(id:string,action:string,key?:string){
     action==="remove"?"remove":action==="roll"?"roll":"pick");
 }
 
-type Drag={id:number;t:Item;entry?:Entry;native?:Slot;moveNative:boolean;unsupportedCopy:boolean;node:HTMLElement;resize:boolean;copy:boolean;canCopy:boolean;x:number;y:number;offset:number;active:boolean;at?:number|null;blocked?:string;point?:[number,number]};
+type Drag={id:number;t:Item;entry?:Entry;native?:Slot;fromPoint?:NativePoint;listSource:boolean;moveNative:boolean;unsupportedCopy:boolean;node:HTMLElement;top:boolean;resize:boolean;copy:boolean;canCopy:boolean;x:number;y:number;offset:number;active:boolean;at?:number|null;blocked?:string;point?:[number,number]};
 let drag:Drag|undefined, scrolling=0, suppress=false;
+type KeyboardMove={t:Item;entry:Entry;slot:Slot;node:HTMLElement;at:number};
+let keyMove:KeyboardMove|undefined;
+function hideFootprint(){el("dropPreview299").hidden=true;el("marker").hidden=true;el("marker").classList.remove("conflict")}
+function footprint(start:number,end:number,native:boolean,conflict:boolean){
+  const box=el("dropPreview299");
+  box.hidden=end<=start;
+  box.style.top=start*px+"px";
+  box.style.height=Math.max(1,(end-start)*px)+"px";
+  box.dataset.native=String(native);
+  box.dataset.conflict=String(conflict);
+}
+function keyboardMessage(s:string){el("keysStatus299").textContent=s}
+function keyedPreview(d:KeyboardMove){
+  const from=d.at, to=from+duration(d.slot), marker=el("marker");
+  const warning=conflictText(periods,d.entry.key,d.t.id,from,to);
+  const text=time(from)+"–"+time(to)+(warning?" · "+warning:"");
+  marker.style.top=from*px+"px";marker.textContent=tr("仅改计划 ","Plan only ")+text;
+  marker.hidden=false;marker.classList.toggle("conflict",!!warning);
+  footprint(from,to,false,!!warning);
+  keyboardMessage(d.t.title+" · "+text+" · "+tr("回车保存，Esc 取消","Enter to save, Escape to cancel"));
+  const scroll=el("scroll"), top=el("grid").offsetTop+from*px, bottom=el("grid").offsetTop+to*px;
+  if(top<scroll.scrollTop+12)scroll.scrollTop=Math.max(0,top-12);
+  else if(bottom>scroll.scrollTop+scroll.clientHeight&&top-scroll.scrollTop>scroll.clientHeight/2)
+    scroll.scrollTop=Math.max(0,top-32);
+}
+function finishKeys(commit=false){
+  const d=keyMove;if(!d)return;
+  keyMove=undefined;hideFootprint();d.node.classList.remove("moving");
+  if(commit&&d.at!==minutes(d.slot.from)){
+    keyboardMessage("");repaint=false;
+    void savePlan(d.t,d.entry,slotAt(d.slot.day,d.at,duration(d.slot)),"keyboard",undefined,undefined,true);
+  }else{
+    keyboardMessage(commit?tr("计划时间未变。","Plan time unchanged."):tr("已取消移动。","Move canceled."));
+    if(repaint){repaint=false;void refresh()}
+  }
+}
+function keyboardMove(e:KeyboardEvent){
+  if(e.isComposing||e.keyCode===229||e.isTrusted===false)return false;
+  if(keyMove){
+    if(e.key==="Tab"){finishKeys();return false}
+    const d=keyMove;
+    if(e.key==="Escape"||e.key==="Enter"||e.key===" "){
+      e.preventDefault();if(!e.repeat)finishKeys(e.key!=="Escape");return true;
+    }
+    if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return false;
+    e.preventDefault();
+    const at=d.at+(e.key==="ArrowDown"?15:-15);
+    // Never shorten a block or fold it into another day.
+    if(at<0||at+duration(d.slot)>1440){
+      keyboardMessage(tr("已到当天边界，不能再移动。","Day boundary. This block cannot move farther."));
+      return true;
+    }
+    d.at=at;keyedPreview(d);return true;
+  }
+  if(e.key!==" "||!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||e.repeat||drag||writing||dialog.open||chooser.open||
+    focusClock.open||calendar!=="day"||!board||!(e.target instanceof HTMLElement))return false;
+  const action=e.target.closest("[data-keys-move]"), node=action?.closest<HTMLElement>(".block.soft");
+  const t=node&&board.tasks.get(node.dataset.id??"");
+  const entry=t&&node?.dataset.key?entryByKey(plans,t.id,node.dataset.key):undefined;
+  const slot=slotOf(entry?.value);
+  if(!t||!node||!entry||!slot||slot.day!==day||pendingSlot(entry.value)||board.reason(t)||!scoped(board,t))return false;
+  e.preventDefault();node.classList.add("moving");
+  keyMove={t,entry,slot,node,at:minutes(slot.from)};
+  keyedPreview(keyMove);return true;
+}
 function locate(x:number,y:number){
   const d=drag;
   if(!d)return;
@@ -975,43 +1137,53 @@ function locate(x:number,y:number){
   const grid=el("grid").getBoundingClientRect(), scroll=el("scroll").getBoundingClientRect(), chip=el("allday").getBoundingClientRect();
   const within=x>=scroll.left&&x<=scroll.right;
   const all=!d.native&&!d.resize&&!d.copy&&within&&y>=chip.top&&y<=chip.bottom;
-  const nativeGesture=!!d.native&&!d.copy;
+  const nativeGesture=!!d.native&&!d.copy, sizingNative=nativeGesture&&d.resize;
   d.blocked=undefined;
   const valid=within&&y>=scroll.top&&y<=scroll.bottom;
   const marker=el("marker");
   if(valid){
     const slot=d.native??slotOf(d.entry?.value);
-    const start=d.resize&&slot?minutes(slot.from):0;
+    let start=d.fromPoint?minutes(d.fromPoint.from):d.resize&&slot?minutes(slot.from):0;
     const raw=(y-grid.top-d.offset)/px;
-    const nearest=d.native&&Math.abs(raw-minutes(d.native.from))<7.5?minutes(d.native.from):Math.round(raw/15)*15;
-    const at=d.resize?Math.max(start+1,Math.min(1440,Math.max(15*(Math.floor(start/15)+1),nearest))):Math.min(1425,Math.max(0,nearest));
+    const original=d.native?minutes(sizingNative&&!d.top?d.native.to:d.native.from):undefined;
+    const sameAxis=original!==undefined&&Math.abs(raw-original)<7.5;
+    const nearest=sameAxis?original:Math.round(raw/15)*15;
+    const at=d.top&&slot?Math.max(0,Math.min(nearest,15*Math.floor((minutes(slot.to)-1)/15))):sizingNative&&sameAxis?nearest:d.resize?Math.min(1440,Math.max(15*(Math.floor(start/15)+1),nearest)):Math.min(1425,Math.max(0,nearest));
     d.at=at;
     marker.style.top=at*px+"px";
-    const sum=at+duration(slot), until=d.resize?at:Math.min(1440,sum);
+    if(d.top)start=at;
+    const sum=at+duration(slot), until=d.top&&slot?minutes(slot.to):d.resize?at:Math.min(1440,sum);
     const now=new Date(), wall=now.getHours()*60+now.getMinutes();
-    if(d.copy&&d.unsupportedCopy){
+    if(d.fromPoint&&y<grid.top+start*px){
+      d.blocked=tr("请向下拉出计划时段。","Drag downward to set the block duration.");
+    }else if(d.copy&&d.unsupportedCopy){
       d.blocked=tr("请从右侧已有时间块按 Ctrl 拖动分段；原事项未动。","Ctrl-drag an existing block from the timeline to add a segment. The original task was not moved.");
     }else if(nativeGesture&&!d.moveNative){
       d.blocked=tr("仅插件计划模式不移动原生时段。","Plugin-only mode doesn't move native time blocks.");
-    }else if(nativeGesture&&(sum>=1440||day<dateOf(now)||day===dateOf(now)&&at<=wall)){
+    }else if(nativeGesture&&((sizingNative?until:sum)>=1440||day<dateOf(now)||day===dateOf(now)&&(sizingNative&&!d.top?until:at)<=wall)){
       d.blocked=tr("原生仅支持未来时段，结束不能跨午夜。","Native schedules must be future and end before midnight.");
     }else if(d.copy&&sum>1440)d.blocked=tr("剩余时间放不下完整分段","Not enough time before midnight");
     if(d.blocked)d.at=undefined;
     const warning=conflictText(periods,d.copy?undefined:d.node.dataset.key,d.t.id,d.resize?start:at,until);
     marker.classList.toggle("conflict",!!warning||!!d.blocked);
-    const tentativeNative=modeReady&&mode==="native"&&!d.resize&&!d.copy&&until<1440&&
+    const tentativeNative=modeReady&&mode!=="plugin"&&!d.resize&&!d.copy&&until<1440&&
       (day>dateOf(now)||day===dateOf(now)&&at>wall)&&!nativeDates(d.t)&&!board?.shared(d.t.folder_id)&&
       (d.entry?!!pastSlot(d.entry.value)&&entries(rawPlans,d.t.id).length===1:!entries(rawPlans,d.t.id).length);
-    const intent=nativeGesture?tr("移动原事项 ","Move native task "):d.copy?tr("给同一事项加一段 ","Add a segment to the same task "):tr("计划 ","Plan ");
-    marker.textContent=d.blocked??intent+time(d.resize?start:at)+"–"+time(until)+
-      (nativeGesture||tentativeNative?tr(" · 结束是真实截止"," · End is a real deadline"):"")+(warning?" · "+warning:"");
+    const intent=mode==="sync"&&!nativeGesture&&!d.copy?tr("排程 · ","Schedule · "):nativeGesture?tr("移动原事项 ","Move native task "):d.copy?tr("给同一事项加一段 ","Add a segment to the same task "):tr("计划 ","Plan ");
+    const preview=d.top?tr("开始 ","Start ")+time(start)+"–"+time(until)+tr(" · 结束不变"," · End unchanged"):sizingNative?tr("真实截止 ","Actual deadline ")+d.native!.to+" → "+time(until)+
+      (time(until)===d.native!.to?tr(" · 未变"," · Unchanged"):tr(" · 松手保存，Esc 取消"," · Release to save, Esc to cancel")):
+      intent+time(d.resize?start:at)+"–"+time(until)+
+      (nativeGesture||tentativeNative?tr(" · 结束是真实截止"," · End is a real deadline"):d.fromPoint?tr(" · 只排计划"," · Plan only"):"");
+    marker.textContent=d.blocked??preview+(warning?" · "+warning:"");
+    if(d.blocked)el("dropPreview299").hidden=true;
+    else footprint(d.resize?start:at,until,nativeGesture||tentativeNative,!!warning);
     if(!scrolling)scrolling=requestAnimationFrame(scrollDrag);
   }else{
     d.at=all?null:undefined;
     if(nativeGesture&&within&&y>=chip.top&&y<=chip.bottom)d.blocked=tr("原生时段不能在这里改为全天；可点开原事项调整。","This native time range can't be dropped into all-day. Open the original task to edit.");
   }
   marker.hidden=!valid;
-  if(!valid)marker.classList.remove("conflict");
+  if(!valid)hideFootprint();
   el("allday").classList.toggle("hot",all);
   el("ghost").hidden=d.resize;
   el("ghost").textContent=(d.copy?tr("分段 · ","Segment · "):"")+d.t.title;
@@ -1033,8 +1205,7 @@ function release(commit=false){
   if(d.node.hasPointerCapture(d.id))d.node.releasePointerCapture(d.id);
   if(scrolling)cancelAnimationFrame(scrolling);
   scrolling=0;
-  el("marker").hidden=el("ghost").hidden=true;
-  el("marker").classList.remove("conflict");
+  hideFootprint();el("ghost").hidden=true;
   el("allday").classList.remove("hot");
   d.node.classList.remove("moving");
   document.body.classList.remove("dragging");
@@ -1043,12 +1214,19 @@ function release(commit=false){
     setTimeout(()=>{suppress=false},0);
     if(commit&&d.at!==undefined){
       const slot=slotOf(d.entry?.value);
-      if(d.resize){if(d.at!==null&&slot)void savePlan(d.t,d.entry,{...slot,to:time(d.at)})}
+      if(d.top&&d.at!==null){
+        if(d.native)void saveNativeDrag({item:d.t,slot:d.native},{...d.native,from:time(d.at)});
+        else if(slot)void savePlan(d.t,d.entry,{...slot,from:time(d.at)});
+      }else if(d.native&&d.resize&&d.at!==null){
+        void saveNativeDrag({item:d.t,slot:d.native},{...d.native,to:time(d.at)},"resize");
+      }else if(d.fromPoint&&d.at!==null){
+        void savePlan(d.t,undefined,{...d.fromPoint,to:time(d.at)},"start-point",undefined,d.fromPoint,true);
+      }else if(d.resize){if(d.at!==null&&slot)void savePlan(d.t,d.entry,{...slot,to:time(d.at)})}
       else if(d.native&&d.at!==null){
         const target=slotAt(day,d.at,duration(d.native));
         if(d.copy)void savePlan(d.t,undefined,target,"stage-native",d.native);
         else if(d.moveNative)void saveNativeDrag({item:d.t,slot:d.native},target);
-      }else void savePlan(d.t,d.entry,d.at===null?day:slotAt(day,d.at,duration(d.entry?.value)),d.copy?"copy":"clock");
+      }else void savePlan(d.t,d.entry,d.at===null?day:slotAt(day,d.at,duration(d.entry?.value)),d.copy?"copy":"clock",undefined,undefined,d.listSource);
     }else if(commit&&d.blocked)show(d.blocked,!!restore);
 
   }
@@ -1068,6 +1246,7 @@ document.addEventListener("pointerout",e=>{if(!e.relatedTarget)linkTask(null)});
 document.addEventListener("focusin",e=>linkTask(e.target));
 document.addEventListener("focusout",e=>linkTask(e.relatedTarget));
 document.addEventListener("pointerdown",e=>{
+  if(keyMove)finishKeys();
   if(!e.isPrimary||e.button!==0||writing||!board||drag||calendar!=="day")return;
   const target=e.target as HTMLElement,node=target.closest<HTMLElement>("[data-id]");
   if(!node||target.closest(".when,.deadline,.chip[data-open],[data-plan],[data-multi],[data-progress-id],[data-check-stage]"))return;
@@ -1075,16 +1254,22 @@ document.addEventListener("pointerdown",e=>{
   const t=board.tasks.get(node.dataset.id!);
   if(!t||board.reason(t))return;
   const modifier=e.ctrlKey||e.metaKey;
-  const moveNative=node.hasAttribute("data-native-motion")&&!narrow.matches&&e.pointerType!=="touch";
+  const fromPoint=target.closest("[data-point-plan]")?schedulablePoint(board,t,day):undefined;
+  const listSource=node.matches(".task");
+  // A physical mouse can move native blocks even when a desktop side panel narrows the grid.
+  const moveNative=node.hasAttribute("data-native-motion")&&(e.pointerType!=="touch"||!!target.closest("[data-top202],[data-native-resize]"));
   const native=(moveNative||modifier&&node.matches(".block.native")&&scoped(board,t)&&!narrow.matches)?nativeSpan(t):undefined;
-  if(!native&&node.matches(".native,.block.locked"))return;
-  const resize=!!target.closest("[data-resize]");
-  const offset=!resize&&node.classList.contains("block")?e.clientY-node.getBoundingClientRect().top:0;
-  const entry=native?undefined:node.dataset.key?entryByKey(plans,t.id,node.dataset.key):preferred(plans,t.id,day);
+  if(!native&&!fromPoint&&node.matches(".native,.block.locked"))return;
+  const top=!!target.closest("[data-top202]");
+  const resize=top||!!fromPoint||!!target.closest("[data-resize]")||!!(native&&moveNative&&target.closest("[data-native-resize]"));
+  // A native deadline handle is inset; keep that grab offset rather than jumping on release.
+  const offset=top?e.clientY-(el("grid").getBoundingClientRect().top+parseFloat(node.style.top)):resize&&native?e.clientY-(el("grid").getBoundingClientRect().top+minutes(native.to)*px):
+    !resize&&node.classList.contains("block")?e.clientY-node.getBoundingClientRect().top:0;
+  const entry=native||fromPoint?undefined:node.dataset.key?entryByKey(plans,t.id,node.dataset.key):preferred(plans,t.id,day);
   const softBlock=!resize&&node.classList.contains("soft")&&node.classList.contains("block")&&!!slotOf(entry?.value);
   const unsupportedCopy=!resize&&(!native&&!softBlock||!!pendingSlot(entry?.value));
-  const canCopy=!!native||softBlock&&!unsupportedCopy;
-  drag={id:e.pointerId,t,entry,native,moveNative,unsupportedCopy,node,x:e.clientX,y:e.clientY,resize,canCopy,copy:(canCopy||unsupportedCopy)&&modifier,offset,active:false};
+  const canCopy=!resize&&(!!native||softBlock&&!unsupportedCopy);
+  drag={id:e.pointerId,t,entry,native,fromPoint,listSource,moveNative,unsupportedCopy,node,top,x:e.clientX,y:e.clientY,resize,canCopy,copy:(canCopy||unsupportedCopy)&&modifier,offset,active:false};
 });
 document.addEventListener("pointermove",e=>{
   const d=drag;
@@ -1107,7 +1292,7 @@ document.addEventListener("pointerup",e=>{
   release(true);
 });
 document.addEventListener("pointercancel",()=>release());
-window.addEventListener("blur",()=>release());
+window.addEventListener("blur",()=>{release();finishKeys()});
 function modifier(e:KeyboardEvent){
   if((e.key!=="Control"&&e.key!=="Meta")||!drag||(!drag.canCopy&&!drag.unsupportedCopy)||!drag.active||!drag.point)return;
   drag.copy=e.ctrlKey||e.metaKey;
@@ -1115,6 +1300,7 @@ function modifier(e:KeyboardEvent){
 }
 document.addEventListener("keyup",modifier);
 document.addEventListener("keydown",e=>{
+  if(keyboardMove(e))return;
   modifier(e);
   if(e.key!=="Escape"||focusClock.open)return;
   if(drag){release();return}
@@ -1133,7 +1319,10 @@ document.addEventListener("click",e=>{
   if(checkButton?.dataset.checkStage){void changeStageMark(t.id,checkButton.dataset.checkStage,checkButton.getAttribute("aria-pressed")!=="true");return}
   const action=target.closest<HTMLElement>("[data-plan]")?.dataset.plan;
   if(action){void updatePlan(t.id,action,target.closest<HTMLElement>("[data-plan]")?.dataset.key);return}
-  if(target.closest("[data-open]"))void nt.ui.open(t.id).catch(failure);
+  if(target.closest("[data-point-plan]")){
+    const point=schedulablePoint(board,t,day);
+    if(point&&!writing)editor(t,true,undefined,false,point);
+  }else if(target.closest("[data-open]"))void nt.ui.open(t.id).catch(failure);
   else if(target.closest("[data-edit],[data-resize]")){
     if(target.closest(".when")&&!node.dataset.key&&clockEntries(t.id).length>1)openChooser(t);
     else editor(t,!!target.closest("[data-resize]"),node.dataset.key);
@@ -1143,19 +1332,28 @@ document.addEventListener("click",e=>{
 function drawMode(){
   const ready=modeReady&&!modeUpdating;
   for(const [id,kind,label] of [
-    ["preferNative","native",tr("默认写原生","Native by default")],["preferPlugin","plugin",tr("仅插件计划","Plugin only")]
+    ["preferSync","sync",tr("双向同步","Sync")],["preferNative","native",tr("默认写原生","Native by default")],["preferPlugin","plugin",tr("仅插件计划","Plugin only")]
   ] as const){
     const button=btn(id);button.textContent=label;button.disabled=!ready;button.setAttribute("aria-pressed",String(mode===kind));
   }
-  el("modeInfo").textContent=!ready?(modeLoadFailed?tr("无法读取设置，只存插件","Settings unavailable; plugin only"):tr("读取排程设置中","Loading schedule mode")):
+  const info=el("modeInfo"), normal=!ready?(modeLoadFailed?tr("无法读取设置，只存插件","Settings unavailable; plugin only"):tr("读取排程设置中","Loading schedule mode")):
+    mode==="sync"?tr("拖上边改开始，下边改截止。已有计划点开后选「联动日历」。","Drag either edge. Link existing plans in the editor."):
     mode==="native"?tr("自动写入时：结束＝真实截止；开始前不进「接下来」。","If written natively: end is a real deadline; hidden from Next until start."):
     tr("不改原事项，可在单段编辑里手动写入。","No original task changes. Manual write remains available.");
-  el("caption").textContent=mode==="native"?
-    tr("原生块：普通拖动改真实截止；Ctrl 拖动给同一事项加一段。","Ordinary drag changes the real deadline; Ctrl-drag adds a segment to the same task."):
+  const status=ready&&mode!=="plugin"&&calendar==="day"&&latestNativeResize?.day===day?latestNativeResize.text:normal;
+  if(info.textContent!==status)info.textContent=status;
+  el("caption").textContent=mode!=="plugin"?
+    tr("原生日程：拖正文移动；上边改开始，下边改真实截止，松手保存，Esc 取消。","Native schedule: drag the body to move or the bottom to change the actual deadline. Release to save, Escape to cancel."):
     tr("点击原生块打开事项 · Ctrl 拖动给同一事项加一段","Click native blocks to open the task · Ctrl-drag to add a segment");
   el("modeInfo").title=mode==="native"?
     tr("合格的首次安排或过去暂存单段可写原生；桌面拖原生块会移动真实开始和截止，Ctrl 加段只存插件。全天只设截止。","Eligible first placements or a lone past-only fallback can write natively. Moving a native block changes its real start/deadline; Ctrl-drag saves a plugin segment. Date-only sets a deadline."):
-    el("modeInfo").textContent;
+    normal;
+}
+function showNativeResizeSaved(target:Slot,note:string){
+  latestNativeResize={day:target.day,text:note+" · "+target.from+"–"+target.to+" · "+tr("改动记录可撤销","Undo in Change history")};
+  if(nativeResizeStatusTimer)window.clearTimeout(nativeResizeStatusTimer);
+  nativeResizeStatusTimer=window.setTimeout(()=>{latestNativeResize=undefined;drawMode()},7500);
+  drawMode();
 }
 async function setMode(next:PlaceMode){
   if(modeUpdating||writing||drag||mode===next||!modeReady)return;
@@ -1164,19 +1362,24 @@ async function setMode(next:PlaceMode){
   catch(e){failure(e)}
   finally{modeUpdating=false;drawMode();if(board)draw()}
 }
-async function saveNativeDrag(source:DragSource,target:Slot){
-  if(writing||drag)return;
+async function saveNativeDrag(source:DragSource,target:Slot,action:"move"|"resize"="move"){
+  if(writing||drag||action==="resize"&&sameTime(source.slot,target))return;
   writing=true;
   try{
-    const result=await commitNativeDrag(source,target,(b,t)=>scoped(b,t));
+    if(!await allowSlot(target,action==="move"||action==="resize"?"native:"+source.item.id:undefined))return;
+    const result=await commitNativeDrag(source,target,(b,t)=>scoped(b,t),action);
     if(result.kind==="review"&&result.ticket){
       restore=undefined;
       show(result.note,false,undefined,{id:result.ticket.source,target:result.ticket.slot,drag:result.ticket});
     }else if(result.kind==="written"){
       restore=undefined;
-      show(result.note+" · "+target.from+"–"+target.to+" · "+tr("撤销请用设置 → 改动记录","Undo from Settings → Change history"));
+      if(action==="resize"||mode==="sync"){
+        // Keep unrelated notices/recovery visible, but don’t leave a stale undo action.
+        el("undo").hidden=true;
+        showNativeResizeSaved(target,result.note);
+      }else show(result.note+" · "+target.from+"–"+target.to+" · "+tr("撤销请用设置 → 改动记录","Undo from Settings → Change history"));
     }else show(result.note,!!restore);
-  }finally{writing=false;void refresh()}
+  }catch(e){failure(e)}finally{writing=false;void refresh()}
 }
 async function reviewNativeDrag(intent:Recovery,ticket:Ticket){
   if(writing||drag)return;
@@ -1184,7 +1387,8 @@ async function reviewNativeDrag(intent:Recovery,ticket:Ticket){
   try{
     const result=await reviewDrag(ticket);
     show(result==="written"?tr("已核对原生日程。撤销请用设置 → 改动记录。","Native schedule verified. Undo from Settings → Change history."):
-      result==="absent"?tr("没读到这次副本；没有再创建，请核对原生日历。","This specific copy was not found. No new copy was made. Check the native calendar."):
+      result==="absent"?ticket.action==="copy"?tr("没读到这次副本；没有再创建，请核对原生日历。","This specific copy was not found. No new copy was made. Check the native calendar."):
+        tr("找不到原事项，没有重试写入。","The original task is unavailable. No write was retried."):
       result==="different"?tr("原事项的时间或提醒与这次请求不同；没有重复写入。","The native time or reminders differ from the attempt. Nothing was written again."):
       tr("待核对记录已变化，请刷新。","The pending record changed; refresh."));
   }catch{
@@ -1237,6 +1441,7 @@ async function recoverNative(){
     await savePlan(t,undefined,intent.target,"recover");
   }catch{show(tr("仍无法读取原事项，请稍后再核对。","Still unable to read the original task. Please try again."),false,undefined,intent)}
 }
+el("preferSync").onclick=()=>void setMode("sync");
 el("preferNative").onclick=()=>void setMode("native");
 el("preferPlugin").onclick=()=>void setMode("plugin");
 el("recoverNative").onclick=()=>void recoverNative();
@@ -1307,6 +1512,7 @@ el("quickDate").onclick=()=>{
   updateEditor();
 };
 narrow.addEventListener("change",()=>{
+  finishKeys();
   if(dialog.open)updateEditor();
   if(narrow.matches){
     const focus=document.activeElement;
@@ -1315,7 +1521,66 @@ narrow.addEventListener("change",()=>{
     restoreTimeline();
   }
 });
+let gapSequence2911=0,gaps2911:Slot[]=[],gapTimer2911:number|undefined;
+const gapPanel2911=el("gapPanel2911"),gapNumber2911=input("gapMinutes2911");
+function resetGaps2911(){
+ clearTimeout(gapTimer2911);++gapSequence2911;gaps2911=[];gapPanel2911.hidden=true;
+ el("findGap2911").setAttribute("aria-expanded","false");
+ el("gapChoices2911").replaceChildren();el("gapStatus2911").textContent="";
+}
+async function showGaps2911(afterStale=false){
+ clearTimeout(gapTimer2911);
+ const n=++gapSequence2911, d=input("day").value, length=gapNumber2911.valueAsNumber, id=editing?.id;
+ const choices=el("gapChoices2911"), status=el("gapStatus2911");
+ gaps2911=[];choices.replaceChildren();
+ if(!id||!dialog.open||gapPanel2911.hidden)return;
+ if(!validDay(d)||!validGapMinutes(length)){
+   status.textContent=tr("请选择日期和有效分钟数。","Choose a date and a valid number of minutes.");return;
+ }
+ if(d<today()){status.textContent=tr("这一天已过去，请换个日期。","This day has passed. Choose another.");return}
+ status.textContent=tr("正在查看空档…","Checking free time…");
+ const stable=()=>n===gapSequence2911&&dialog.open&&!gapPanel2911.hidden&&editing?.id===id&&input("day").value===d&&gapNumber2911.valueAsNumber===length;
+ try{
+   const b=new Board(await nt.data()), task=b.tasks.get(id);
+   if(!task||b.reason(task)||!scoped(b,task))throw Error("Task unavailable");
+   const next=await freeTimes(b,d,length);
+   if(!stable())return;
+   gaps2911=next;
+   status.textContent=next.length?afterStale?tr("刚才的空档已变化，下面是重新核对后的选项。","That time changed; these are the checked options."):
+     tr("点击一个空档即可安排。","Choose a time to schedule it."):
+     tr("当天没有足够长的空档，试试缩短时长或换天。","No long enough gap on this day. Try less time or another day.");
+   for(const g of next){
+     const button=document.createElement("button");
+     button.type="button";button.textContent=g.from+"–"+g.to;
+     button.title=tr("新增插件计划：","Add plugin time block: ")+button.textContent;
+     button.onclick=()=>{
+       const t=editing;if(!t||writing||drag||!stable()||!gaps2911.includes(g))return;
+       void savePlan(t,undefined,g,"free-gap",undefined,undefined,true);
+     };
+     choices.append(button);
+   }
+   if(next.length&&narrow.matches)requestAnimationFrame(()=>{if(stable())choices.scrollIntoView({block:"center"})});
+ }catch{
+   if(stable())status.textContent=tr("无法完整核对日程，暂不建议空档。","Schedule incomplete; no suggested times.");
+ }
+}
+el("findGap2911").onclick=()=>{
+ if(!editing||writing||el("findGap2911").hidden)return;
+ if(!gapPanel2911.hidden){resetGaps2911();return}
+ gapPanel2911.hidden=false;
+ el("findGap2911").setAttribute("aria-expanded","true");
+ gapNumber2911.value=String(duration(editorValue()));
+ void showGaps2911();
+};
+function scheduleGaps2911(){
+ if(gapPanel2911.hidden)return;
+ clearTimeout(gapTimer2911);++gapSequence2911;gaps2911=[];el("gapChoices2911").replaceChildren();
+ gapTimer2911=window.setTimeout(()=>void showGaps2911(),160);
+}
+gapNumber2911.oninput=scheduleGaps2911;
+input("day").addEventListener("input",scheduleGaps2911);
 function commitEditor(dateOnly=false){
+
   const s=input("day").value,a=dateOnly?"":input("at").value,e=input("end").value;
   if(!editing||!s||!input("day").checkValidity()||(!dateOnly&&(!input("at").checkValidity()||!input("end").checkValidity()))){
     problem(tr("请填入有效日期和时间。","Enter a valid date and time."));return;
@@ -1328,7 +1593,7 @@ function commitEditor(dateOnly=false){
   if(!validPlan(target)){
     problem(tr("结束要晚于开始，00:00 表示当天结束。","End must follow start. Use 00:00 for midnight."));return;
   }
-  void savePlan(editing,editingEntry,target,copying?"copy":addingStage?"stage":"clock");
+  void savePlan(editing,editingEntry,target,editingPoint?"start-point":copying?"copy":addingStage?"stage":"clock",undefined,editingPoint);
 }
 el("save").onclick=()=>commitEditor();
 el("clear").onclick=()=>commitEditor(true);
@@ -1404,20 +1669,36 @@ async function writeNative(){
       tr("未能核实写入结果，请打开原事项核对。不会自动重试。","Could not verify the write. Check the original task; it will not be retried."));
   }finally{writing=false;void refresh()}
 }
-el("nativeWrite").onclick=()=>void writeNative();
+el("nativeWrite").onclick=()=>{
+  if(mode==="sync"&&editing&&editingEntry&&!pendingSlot(editingEntry.value)&&slotOf(editingEntry.value)){
+    void savePlan(editing,editingEntry,editingEntry.value,"clock",undefined,undefined,false,true);return;
+  }
+  void writeNative();
+};
 
 el("openOriginal").onclick=()=>{
   if(!editing)return;
   const id=editing.id;dialog.close();
   void nt.ui.open(id).catch(failure);
 };
-dialog.onclose=()=>{if(dialog.open)return;editing=undefined;editingEntry=undefined;copying=false;addingStage=false};
+dialog.onclose=()=>{if(dialog.open)return;editing=undefined;editingEntry=undefined;copying=false;addingStage=false;editingPoint=undefined;resetGaps2911()};
 nt.on("data",()=>void refresh());
 window.addEventListener("focus28-plan-change",()=>void refresh());
-nt.on("context",()=>{release();init();if(nt.context.place==="view")scope=nt.context.folder??null;void refresh()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refresh();else release()});
+nt.on("context",()=>{release();finishKeys();init();if(nt.context.place==="view")scope=nt.context.folder??null;void refresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refresh();else{release();finishKeys()}});
 const focusClock=installFocus(()=>({
   tasks:board?.data.tasks??[],open:board?[...board.tasks.values()].filter(t=>scoped(board!,t)):[],
   stages:stagesOf,day
-}));
+}),id=>board?.tasks.get(id)?.title);
+el("weekMode2").onclick=weekView(()=>day,{
+ schedule:t=>{jump(today());editor(t,false,undefined,true)},
+ jump:s=>{jump(s);if(narrow.matches)switchCompact("schedule")},
+ begin:(id,n)=>void focusClock.begin(id,n),scope:(b,t)=>scoped(b,t),
+ save:async(t,row,d,slot)=>{
+   if(row.key==="native:"+t.id){await saveNativeDrag({item:t,slot:{day:d,from:time(row.a),to:time(row.b)}},slot);return}
+   const e=entryByKey(plans,t.id,row.key);
+   if(!e||!sameTime(slotOf(e.value),{day:d,from:time(row.a),to:time(row.b)})){stale();return}
+   await savePlan(t,e,slot,"clock");
+ }
+});
 init();setInterval(()=>{if(lastToday!==today()&&!dialog.open&&!chooser.open)void refresh();else updateNow()},30000);void refresh();

@@ -1,0 +1,37 @@
+import {registerHooks} from "node:module";
+import assert from "node:assert/strict";
+registerHooks({resolve(s,c,n){return n(s.startsWith("./")&&!s.endsWith(".ts")?s+".ts":s,c)}});
+const day="2099-03-18",slot={day,from:"09:00",to:"10:00"},key="plan:A",entry={key,value:slot};
+const a={id:"A",title:"模拟学习",folder_id:null,done_at:null,dropped:false,status:"ready"};
+const original={...a,start:day,start_time:"08:00",start_reminders:[{minutes:5}],due:{date:day,time:"08:45",reminders:[{minutes:15}]},remind_at:[{time:"09:50",date:day}]};
+const db=new Map([["arrange-mode:v1","sync"],[key,slot]]);
+let live=original,ops=[],accept=()=>true;
+globalThis.nt={context:{language:"zh"},ui:{confirm:async()=>false},storage:{get:async k=>db.get(k),keys:async()=>[...db.keys()],set:async(k,v)=>db.set(k,v),remove:async k=>db.delete(k)},id:()=>"x",
+data:async()=>({tasks:[live],shares:[],dependencies:[],folders:[]}),
+apply:async ([op])=>{ops.push(op);const {id,op:kind,...values}=op;assert.equal(kind,"task.update");live={...live,...values}}};
+const {linkCalendar}=await import("./src/link-calendar.ts");
+const {commitNativeDrag}=await import("./src/native-drag.ts");
+const link=()=>linkCalendar(original,entry,slot,accept);
+assert.equal(await link(),false);
+nt.ui.confirm=async()=>{live={...original,due:{...original.due,time:"09:15"}};return true};
+await assert.rejects(link);assert.equal(ops.length,0);assert(db.has(key));
+live=original;nt.ui.confirm=async()=>true;
+const apply=nt.apply;
+nt.apply=async()=>{throw Error("denied")};
+await assert.rejects(link);assert(db.has(key));
+nt.apply=async args=>{await apply(args);live={...live,start_reminders:[]}};
+await assert.rejects(link);assert(db.has(key));
+live=original;nt.apply=apply;
+assert(await link());assert(!db.has(key));
+const top={...slot,from:"09:15"};
+assert.equal((await commitNativeDrag({item:live,slot},top,accept)).kind,"written");
+assert(!("due" in ops.at(-1)));
+assert.equal((await commitNativeDrag({item:live,slot:top},{...top,to:"10:15"},accept,"resize")).kind,"written");
+assert(!("start" in ops.at(-1)));
+assert.deepEqual(live.due.reminders,original.due.reminders);
+assert.deepEqual(live.start_reminders,original.start_reminders);
+assert.deepEqual(live.remind_at,original.remind_at);
+live=a;nt.ui.confirm=async()=>false;
+assert(await linkCalendar(a,undefined,slot,accept));
+assert.equal(live.start_time,"09:00");assert.equal(live.due.time,"10:00");
+console.log("PASS calendar: cancel, concurrent edit, write rejection, readback mismatch, reminders, both edges, new placement");

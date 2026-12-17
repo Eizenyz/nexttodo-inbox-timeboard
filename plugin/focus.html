@@ -5,7 +5,7 @@
   <header class="top"><div class="brand"><span aria-hidden="true" id="icon"></span><div><h1 id="title"></h1><p id="tagline"></p></div></div><button type="button" class="primary" id="showTimer" aria-controls="timer" aria-expanded="false"></button></header>
   <div id="alert" role="status" hidden></div>
   <article id="journal">
-    <div id="journalToolbar"><nav id="insightTabs" aria-label="专注统计视图"><button type="button" id="dayView" aria-pressed="true" aria-controls="daily">单日</button><button type="button" id="monthView" aria-pressed="false" aria-controls="monthly">月度</button></nav>
+    <div id="journalToolbar"><button id="gardenTheme" type="button"></button><nav id="insightTabs" aria-label="专注统计视图"><button type="button" id="dayView" aria-pressed="true" aria-controls="daily">单日</button><button type="button" id="monthView" aria-pressed="false" aria-controls="monthly">月度</button></nav>
     <button id="journalQueue" type="button" hidden></button><button id="journalNoteFind" type="button" class="captureFindButton"></button><button id="open21" type="button" aria-haspopup="dialog"></button><details id="journalToolsMenu"><summary id="journalToolsToggle"><span id="journalToolsFull27"></span><span id="journalToolsShort27"></span></summary><div id="journalTools"><label for="journalFilter"><span id="journalFilterLabel"></span><select id="journalFilter"></select></label><button id="csvOpen" type="button" aria-haspopup="dialog"></button></div><p id="journalFilterNote"></p></details></div><div id="daily">
     <div class="dateRow">
       <label class="date" id="dateLabel"><span id="dateText"></span><input id="date" type="date"></label>
@@ -13,15 +13,15 @@
     </div>
     <button id="currentBlock28" type="button" hidden></button><div id="pins29" hidden></div>
     <section id="overview">
-      <div id="dayStats27"><div id="todayLabel"></div><strong id="total"></strong><div id="overviewFoot"></div>
+      <div id="dayStats27"><div class="gardenTotal"><div id="todayLabel"></div><strong id="total"></strong><div id="overviewFoot"></div></div>
         <section id="goal21"><b id="goalTitle21"></b><strong id="dailyCount21"></strong><div id="dailyTrack21"><i id="dailyFill21"></i></div><button id="goalEdit21" type="button"></button></section>
-        <button id="historicalToggle28" type="button" class="link" aria-expanded="false" aria-controls="historicalPlan28"></button>
+        <div class="gardenQuota"><span id="gardenRatioLabel"></span><strong id="gardenRatio">—</strong><button id="historicalToggle28" type="button" class="link" aria-expanded="false" aria-controls="historicalPlan28"></button></div>
       </div><p id="focusIntegrity" role="status" hidden></p>
-      <div id="axisZoom297" class="axisZoom297" role="group"></div>
+      <div class="gardenZoom"><h2 id="gardenTitle"></h2><div id="axisZoom297" class="axisZoom297" role="group"></div></div>
       <div id="timeAxis" role="group" aria-label="24 小时专注时间轴">
-        <div id="axisTrack"></div><div id="historicalPlan28" hidden><small id="historicalLabel28"></small><div id="historicalTrack28"></div></div><div id="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <div id="clock201" hidden></div><div id="axisTrack"></div><div id="historicalPlan28" hidden><small id="historicalLabel28"></small><div id="historicalTrack28"></div></div><div id="ticks" aria-hidden="true"></div>
       </div>
-      <div id="journalTimelineDetail" hidden></div>
+      <div id="gardenLegend"></div><div id="journalTimelineDetail" hidden></div>
     </section>
     <section id="detail"><div class="journalHead"><h2 id="detailTitle"></h2><button id="newManual" type="button"></button></div><ol id="entries"></ol><button id="moreEntries27" class="link" type="button" aria-controls="entries" aria-expanded="false" hidden></button><div id="empty" hidden><p id="emptyCopy"></p><button type="button" id="emptyAction" class="link"></button></div></section>
     <details id="planComparison"><summary id="planSummary27"><span id="dayComparisonTitle"></span><span id="planPreview27"></span></summary><div class="insightMetrics" id="dayCompare"></div><p id="dayPlanNote" class="planExplain"></p></details>
@@ -44,7 +44,7 @@
     <div id="timerPane">
       <label id="chooseLabel"><span id="chooseText"></span><select id="target"></select></label><p id="subject" hidden></p>
       <div id="logTimerOptions"></div><button id="pinAdd29" type="button" hidden></button><div id="mode" role="status"></div><div id="dial" hidden><div id="digits" role="timer">25:00</div><small id="dialNote"></small></div>
-      <div class="progress"><div id="fill"></div></div><div id="controls"></div>
+      <div id="gardenLandscape" aria-hidden="true"></div><div class="progress"><div id="fill"></div></div><div id="controls"></div>
     </div>
     <div id="logResearchNotes"></div><div id="logRoundResult"></div><button id="later28" type="button" hidden></button><p id="timerNote"></p>
   </aside>

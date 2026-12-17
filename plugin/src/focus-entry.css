@@ -184,3 +184,46 @@ h2{font-size:15px;line-height:1.35;font-weight:660}
 }
 
 #alert[data-kind=success]{color:var(--ink)}
+#slip2{width:min(380px,93vw);border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:16px;padding:20px}
+#slip2 input,#slip2 button{display:block;width:100%;margin:10px 0}
+#taskRows button[data-slip]{flex:none;padding:3px 6px;color:var(--accent)}
+#taskRows li{flex-wrap:wrap}
+#taskRows li>span{min-width:65px!important}
+
+#note2 {max-width:92vw;width:540px;max-height:90dvh;overflow:auto;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+#note2 textarea{width:100%;color:inherit;background:var(--panel);font:inherit;padding:8px;margin-block:10px}
+#note2 button{margin-right:6px}
+#obs2{color:var(--accent);font-size:12px;padding-inline:8px}
+
+/* All marks use the exact same fractional positions as timeline25. */
+#timeAxis{position:relative;container-type:inline-size;--grid201:color-mix(in srgb,var(--ink) 20%,transparent)}
+#timeAxis:has(#clock201:not([hidden])){padding-top:23px}
+#clock201{position:absolute;top:0;transform:translateX(-50%);font:650 12px/19px var(--nt-font,system-ui);font-variant-numeric:tabular-nums;color:var(--inverse);background:var(--accent);border-radius:6px;min-width:44px;text-align:center;pointer-events:none}
+#timeAxis #axisTrack,#timeAxis #historicalTrack28{
+ background-image:linear-gradient(to right,var(--grid201) 1px,transparent 1px);
+ background-size:var(--hour) 100%;
+}
+#axisTrack .now{opacity:1;z-index:1;width:2px;transform:translateX(-1px);background:var(--accent);box-shadow:0 0 0 1px var(--page)}
+#timeAxis #ticks{position:relative;display:block;margin:0 1px;height:26px;font:500 12px/15px var(--nt-font,system-ui);font-variant-numeric:tabular-nums}
+#ticks .mark201{position:absolute;top:0;width:1px;height:6px;background:var(--grid201)}
+#timeAxis #ticks{background:linear-gradient(to right,transparent calc(50% - .5px),var(--grid201) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)) top left / var(--hour) 3px repeat-x}
+#ticks .mark201 b{position:absolute;top:8px;transform:translateX(-50%);font-weight:500;white-space:nowrap}
+#ticks .mark201:first-child b{transform:none}
+#ticks .mark201:last-child b{transform:translateX(-100%)}
+#ticks .major201{background:var(--muted)}
+#ticks .major201 b{color:var(--ink);font-weight:750}
+#ticks em{display:none;font-style:normal}
+@container (min-width: 315px){[data-hours="6"] #ticks em{display:inline}}
+@container (min-width: 620px){[data-hours="12"] #ticks em{display:inline}}
+@container (min-width: 1230px){[data-hours="24"] #ticks em{display:inline}}
+@container (max-width: 589px){
+ [data-hours="24"] #ticks .mark201:nth-child(even) b{top:23px}
+ [data-hours="24"] #ticks .mark201:nth-child(even){height:20px}
+}
+@container (max-width: 307px){
+ [data-hours="12"] #ticks .mark201:nth-child(even) b{top:23px}
+ [data-hours="12"] #ticks .mark201:nth-child(even){height:20px}
+}
+@container (max-width: 589px){#timeAxis[data-hours="24"] #ticks{height:41px;font-size:11px}}
+@container (max-width: 307px){#timeAxis[data-hours="12"] #ticks{height:41px;font-size:11px}}
+

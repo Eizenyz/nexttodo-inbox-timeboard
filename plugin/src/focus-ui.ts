@@ -43,7 +43,7 @@ const targetOf=(id:string,s:Stage):Target=>({taskId:id,stage:{key:s.key,...s.slo
 const slot=(t:Target)=>t.stage?t.stage.day.slice(5).replace("-","/")+" · "+t.stage.from+"–"+t.stage.to:"";
 export const focusAction=(s:Stage)=>'<button type="button" class="focusStage" data-focus-stage="'+esc(s.key)+'" title="'+tr("按当前设置开始专注","Start with current timer setting")+'" aria-label="'+tr("开始专注 ","Start focus ")+s.slot.from+"–"+s.slot.to+'">'+tr("专注","Focus")+'</button>';
 
-export function installFocus(source:()=>Source){
+export function installFocus(source:()=>Source,liveTitle:(id:string)=>string|undefined){
   let corrections:CorrectionBook|undefined,adaptive29=false;
   const el=(id:string)=>document.getElementById(id)!;
   const panel=document.createElement("dialog");
@@ -89,7 +89,7 @@ export function installFocus(source:()=>Source){
     return {ready:ready&&panel.open,round:head&&(head.taskId==="free"||labels.has(head.taskId))?head:undefined,capture:mode==="running"||mode==="paused",
       task:who&&labels.has(who)?who:undefined};
   },()=>{},taskId=>void captureFinder.open({taskId}));
-  const titleOf=(id:string)=>id==="free"?tr("自由专注","Untitled focus"):labels.get(id);
+  const titleOf=(id:string)=>id==="free"?tr("自由专注","Untitled focus"):liveTitle(id);
   const rail=installFocusRail(el("boardFocusRail"),tr,()=>{
     const now=clock(),v=head?view(head,now.at):undefined;
     const mode=v?.mode==="running"||v?.mode==="paused"?v.mode:"idle";
@@ -329,7 +329,7 @@ export function installFocus(source:()=>Source){
       await sync();warning(switchMessage297(reply.kind,tr));
     }finally{askingSwitch297=false}
   }
-  async function open(target?:Target){
+  async function open(target?:Target,limitMinutes?:number){
     if(panel.open||busy||opening)return;
     clearTimeout(defer);opening=true;history.open=false;
     picked=target??head;selectedDay="";warning();choices();
@@ -343,7 +343,8 @@ export function installFocus(source:()=>Source){
     }
     if(identity(picked)!==identity(target)){warning(tr("分段有变动，请再次选择。","Segment changed. Please choose again."));return}
     const request=startRequest(target);
-    if(request)await perform(request);
+    if(limitMinutes&&(!source().open.some(t=>t.id===target.taskId&&t.status==="ready")||!(await nt.data()).tasks.some(t=>t.id===target.taskId&&t.status==="ready"))){warning("任务已变化，未启动。");return}
+    if(request)await perform(limitMinutes?{...target,limit:limitMinutes*60000}:request);
   }
   el("focusButtons").onclick=e=>{
     const action=(e.target as HTMLElement).closest<HTMLElement>("[data-focus-act]")?.dataset.focusAct;
@@ -374,5 +375,5 @@ export function installFocus(source:()=>Source){
   window.setInterval(()=>{if(!document.hidden&&(panel.open||head&&!head.closed||head?.restUntil))render()},1000);
   void setup.sync();
   void sync();
-  return {begin:(taskId:string)=>{soundOn();return open({taskId})},get open(){return panel.open},start:(id:string,s:Stage)=>{soundOn();void open(targetOf(id,s))}};
+  return {paintRail:()=>rail.paint(),begin:(taskId:string,n?:number)=>{soundOn();return open({taskId},n)},get open(){return panel.open},start:(id:string,s:Stage)=>{soundOn();void open(targetOf(id,s))}};
 }

@@ -2,11 +2,11 @@ import { Board, dateOf, time, tr, type Item } from "./data";
 import { matches, planDay, slotOf, taskForKey, type Plan } from "./meta";
 import { nativePreview, nativeReadBack } from "./native";
 
-export type PlaceMode="native"|"plugin";
+export type PlaceMode="native"|"plugin"|"sync";
 export const modeKey="arrange-mode:v1";
 export const readMode=async():Promise<PlaceMode>=>{
   const v=await nt.storage.get(modeKey);
-  return v===null||v===undefined||v==="native"?"native":"plugin";
+  return v==="sync"?"sync":v===null||v===undefined||v==="native"?"native":"plugin";
 };
 export const nativeDates=(t:Item)=>!!(t.start||t.start_time||t.due||t.due_after||t.start_reminders?.length);
 type NativeResult={kind:"native"|"past"|"skip"|"fallback"|"unknown"|"stale";note:string};
@@ -29,7 +29,7 @@ export async function placeNative(id:string,target:Plan,accept:(b:Board,t:Item)=
     const own=keys.filter(key=>taskForKey(key)===id);
     if(promote&&!matches(value,expected))return stale();
     if(!task||!accept(b,task))return note("skip","事项已变化，本次只保留插件计划","Task changed; kept as a plugin plan");
-    if(mode!=="native")return note("skip","已保留为插件计划","Kept as a plugin plan");
+    if(mode==="plugin")return note("skip","已保留为插件计划","Kept as a plugin plan");
     if(b.shared(task.folder_id))return note("skip","共享事项不自动写原生，已保留为插件计划","Shared task; kept as a plugin plan");
     if(nativeDates(task))return note("skip","原事项已有日期，已保留为插件计划","Original already has dates; kept as a plugin plan");
     if(promote?own.length!==1||own[0]!==promote.key:own.length>0)

@@ -1,0 +1,192 @@
+/* Sand, moss and clay. Host colors remain untouched outside the two plugin frames. */
+html:root {
+ --paper:var(--nt-garden-paper);--sand:var(--nt-garden-sand);--text:var(--nt-garden-text);--secondary:var(--nt-garden-secondary);--moss:var(--nt-garden-moss);--edge:var(--nt-garden-edge);--soft:var(--nt-garden-soft);--clay:var(--nt-garden-clay);
+ --leaf:var(--nt-garden-leaf);--ochre:var(--nt-garden-ochre);--river:var(--nt-garden-river);--artAlpha:1;
+ --nt-text:var(--text)!important;--nt-text-variant:var(--secondary)!important;--nt-surface:var(--paper)!important;--nt-surface-container:var(--sand)!important;
+ --nt-primary:var(--moss)!important;--nt-on-primary:var(--paper)!important;--nt-outline:var(--edge)!important;
+ --nt-chart-1:var(--leaf)!important;--nt-chart-3:var(--river)!important;--nt-chart-4:var(--ochre)!important;
+ --nt-success:var(--leaf)!important;--nt-warn:var(--ochre)!important;
+ --tone0:var(--leaf);--tone1:var(--ochre);--tone2:var(--river);--line:var(--edge);color-scheme:light;
+}
+html:root[data-tone=dark]{
+ --paper:var(--nt-garden-paper);--sand:var(--nt-garden-sand);--text:var(--nt-garden-text);--secondary:var(--nt-garden-secondary);--moss:var(--nt-garden-moss);--edge:var(--nt-garden-edge);--soft:var(--nt-garden-soft);--clay:var(--nt-garden-clay);
+ --leaf:var(--nt-garden-leaf);--ochre:var(--nt-garden-ochre);--river:var(--nt-garden-river);--artAlpha:.56;color-scheme:dark;
+}
+html body{background:var(--sand);color:var(--text);font-family:var(--nt-font,"Segoe UI"),"Microsoft YaHei UI",sans-serif}
+:root *{scrollbar-color:color-mix(in srgb,var(--secondary) 37%,transparent) transparent;scrollbar-width:thin}
+body #gardenTheme{width:36px;height:36px;min-height:36px;display:inline-grid;place-content:center;border-radius:50%;border:1px solid var(--edge);padding:0;background:var(--paper);color:var(--secondary);flex:none}
+body #gardenTheme:hover{background:var(--soft);color:var(--moss)}
+body :is(button,input,select){font-variant-numeric:tabular-nums}
+body :is(#journalToolbar,#daily,#monthly,#timer,#schedule,#inbox) :is(button,select):focus-visible{outline:2px solid var(--moss);outline-offset:-2px}
+body #board :is(#tabs,#viewModes,#modeButtons),body #journal #insightTabs,body #journal #axisZoom297{padding:4px;background:var(--sand);border:1px solid var(--edge);border-radius:11px;gap:3px}
+body :is(#tabs,#viewModes,#modeButtons,#insightTabs,#axisZoom297) button[aria-pressed]{border:0;border-radius:7px;background:transparent;color:var(--secondary);box-shadow:none}
+body :is(#tabs,#viewModes,#modeButtons,#insightTabs,#axisZoom297) button[aria-pressed=true]{background:var(--paper);color:var(--moss);box-shadow:0 1px 6px color-mix(in srgb,var(--text) 6%,transparent);font-weight:650}
+body :is(#tabs,#viewModes,#modeButtons,#insightTabs,#axisZoom297) button[aria-pressed=false]:hover{background:var(--soft)}
+body #journal #insightTabs,body #journal #axisZoom297{background:color-mix(in srgb,var(--text) 5%,var(--paper))}
+body #journalToolbar #gardenTheme{order:5}
+body:not(.zen):not(.menu) main:has(#journal){max-width:1430px;padding:16px clamp(12px,2vw,32px) 32px;gap:16px clamp(14px,1.6vw,24px)}
+body:not(.zen):not(.menu) main>.top:not(:has(#showTimer:focus)){min-height:0}
+body:not(.zen) #journal{gap:12px}
+body #journal #daily{gap:16px}
+body #journal :is(#overview,#detail,#monthly,#planComparison,#dual25Group,#byTask,#byDay),body:not(.zen) #timer,body #board :is(#inbox,#schedule),#board #boardFocusRail{
+ background:var(--paper);border:1px solid var(--edge);border-radius:18px;box-shadow:0 3px 12px color-mix(in srgb,var(--text) 6%,transparent);
+}
+body #journal #daily :is(#overview,#detail),body #journal #monthly{padding:20px clamp(16px,1.9vw,28px)}
+body #journal #daily :is(#planComparison,#dual25Group,#byTask,#byDay){padding:10px 17px}
+body #journal #daily .dateRow{background:transparent;padding:0 3px}
+#journal #dateText,#journal #monthTitle{font-size:20px;letter-spacing:.2px}
+#journal #date{background:var(--sand)}
+body #daily #dayStats27{display:grid;grid-template-columns:1.38fr 1fr .9fr;gap:12px;padding-bottom:17px;border-bottom:1px solid var(--edge);align-items:start}
+.gardenTotal,.gardenQuota,body #dayStats27 #goal21{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-width:0;margin:0;padding:0;font-size:13px;color:var(--secondary);flex-wrap:nowrap}
+body #dayStats27 #goal21,.gardenQuota{border-inline-start:1px solid var(--edge);padding-left:clamp(10px,1.6vw,28px);position:relative}
+body #overview #dayStats27 :is(#todayLabel,#goalTitle21,.gardenQuota span){font-weight:500;font-size:13px;line-height:1.5;margin:0;color:var(--secondary)}
+body #dayStats27 #todayLabel:before,body #dayStats27 #goalTitle21:before,.gardenQuota span:before{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;margin-right:7px;background:var(--moss)}
+body #dayStats27 #goalTitle21:before{background:var(--clay)}.gardenQuota span:before{background:var(--river)}
+body #overview #dayStats27 :is(#total,#dailyCount21,#gardenRatio){font-size:clamp(20px,2vw,31px);font-weight:620;letter-spacing:-.035em;line-height:1.3;margin:0;color:var(--text)}
+body #dayStats27 #dailyTrack21{display:block;height:9px;flex:none;width:80%;min-width:0;background:var(--soft);margin-top:4px}
+body #dayStats27 #dailyFill21{background:var(--ochre)}
+body #dayStats27 #overviewFoot{font-size:12px;line-height:1.6}
+body #dayStats27 :is(#historicalToggle28,#goalEdit21){min-height:26px;padding:0 2px;font-size:12px;color:var(--moss);white-space:normal}
+.gardenZoom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 5px;flex-wrap:wrap}
+#journal #axisZoom297{margin:0;flex-wrap:wrap}
+#journal #gardenTitle,#journal #detailTitle{font-size:16px;line-height:1.5}
+body #daily #axisTrack{height:35px;background-color:var(--sand);border-color:var(--edge)}
+#daily #axisTrack .range{border-radius:3px}
+#daily #axisTrack .now,#daily #clock201{background:var(--clay);opacity:1;color:var(--nt-garden-contrast)}
+#gardenLegend{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--secondary)}
+#gardenLegend:empty{display:none}
+#gardenLegend span{white-space:nowrap;max-width:min(100%,185px);overflow:hidden;text-overflow:ellipsis}
+#gardenLegend i{display:inline-block;width:8px;height:8px;border-radius:100%;margin-right:7px}
+body #journal #entries li{padding:13px 0;gap:8px 16px}
+body #journal #entries li .entryTitle>span{font-weight:560;line-height:1.55}
+body #journal #entries li .entryTime{color:var(--secondary);font-size:12px}
+body #journal #detail .journalHead{margin-bottom:10px}
+#journal #newManual,#journal #open21{border:1px solid var(--edge);background:var(--paper);color:var(--moss)}
+body:not(.zen) #timer{padding:16px;overflow-wrap:anywhere}
+body:not(.zen) #timer .timerHeader{padding-inline:2px}
+body:not(.zen) #timerTitle{font-size:13px;background:var(--soft);padding:5px 11px;color:var(--moss);border-radius:24px;font-weight:580}
+body:not(.zen) #timerTitle:before{content:"";display:inline-block;background:var(--moss);width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:2px}
+body:not(.zen) #timer #timerPane{padding:0;background:transparent;border:0;grid-template-columns:minmax(0,1fr)}
+body:not(.zen) #timer #subject{font-size:18px;line-height:1.5;margin:3px 0}
+body:not(.zen) #timer #mode{margin-top:4px;color:var(--secondary)}
+body:not(.zen) #timer #timerPane #dial{--dialTrack292:var(--edge);--track:var(--moss);position:relative;z-index:1;margin:10px auto 0;background:color-mix(in srgb,var(--paper) 76%,transparent)}
+body:not(.zen) #timer #timerPane[data-mode=paused] #dial{--track:var(--ochre)}
+body:not(.zen) #timer #timerPane #digits{letter-spacing:-.045em;font-weight:600;color:var(--text)}
+#gardenLandscape{width:calc(100% + 32px);margin-top:-24px;isolation:isolate;pointer-events:none;background:linear-gradient(transparent,var(--sand))}
+#gardenLandscape .gardenArt{display:block;width:100%;height:auto;opacity:var(--artAlpha)}
+body.zen #gardenLandscape,body.menu #gardenLandscape,#timerPane:has(#dial[hidden]) #gardenLandscape{display:none}
+body:not(.zen) #timer #controls{padding:16px 0 13px;gap:7px}
+body:not(.zen) #timer #controls button{border-radius:10px;min-height:44px}
+#timer #logResearchNotes{border-top:1px solid var(--edge);padding:13px 0 3px}
+#timer #logResearchNotes input{background:var(--sand);color:var(--text)}
+#timer #timerNote{line-height:1.6;font-size:12px;color:var(--secondary)}
+@media(min-width:761px){
+ body:not(.zen):not(.menu) main:has(#journal){grid-template-columns:minmax(0,1fr) clamp(302px,31%,430px)}
+ body:not(.zen):not(.menu) main:has(#journal)>.top{display:none}
+ body:not(.zen) #timer #timerPane #dial{width:min(100%,222px)}
+ body:not(.zen) #timer #timerPane #dial:not([data-wide291=true]) #digits{font-size:clamp(46px,5vw,57px)}
+ body:not(.zen):not(.menu) #timer{max-height:calc(100dvh - 32px)!important;position:sticky;top:16px;overflow:auto;scrollbar-gutter:auto}
+ body #journal #axisZoom297 button{min-height:32px;font-size:13px;padding:4px 12px}
+ body #axisZoom297 button small{display:none}
+ body #journalToolbar :is(button,#journalToolsToggle),body #daily .dateNav button,body #daily #newManual{min-height:36px;padding:6px 10px;font-size:13px}
+ body #journalToolbar #insightTabs{max-width:163px}
+}
+@media(max-width:1000px){
+ body #daily #dayStats27{grid-template-columns:1.1fr 1fr;gap:12px}
+ body #dayStats27 .gardenQuota{grid-column:1/-1;flex-direction:row;align-items:center;border:none;padding:0}
+ body #dayStats27 #historicalToggle28{margin-left:auto}
+}
+@media(max-width:760px){
+ body:not(.zen):not(.menu) main:has(#journal){padding:8px;gap:8px}
+ body #journal #daily :is(#overview,#detail),body #journal #monthly{padding:12px}
+ body:not(.zen) #timer{padding:12px}
+ #gardenLandscape{width:calc(100% + 24px);max-height:140px;overflow:hidden}
+ #gardenLandscape .gardenArt{max-height:140px}
+ body #dayStats27 #goalEdit21,body #dayStats27 #historicalToggle28{min-height:36px}
+ body #journal #entries li{gap:6px;padding:9px 0}
+ body #journal #gardenTitle{font-size:14px}
+ #journalToolbar #gardenTheme{width:32px;height:36px}
+}
+@media(max-height:640px){#gardenLandscape{display:none}}
+/* Schedule */
+#board #boardFocusRail{position:relative;isolation:isolate;overflow:hidden}
+#boardFocusRail .gardenArt{display:none}
+#board :is(.garden0,.garden1,.garden2){--tone:var(--leaf)}
+#board .garden1{--tone:var(--ochre)}
+#board .garden2{--tone:var(--river)}
+#board .block{border-radius:10px;border-left-width:4px}
+#board .block[data-native-motion]{border-left-style:solid}
+#board .block .kind{background:var(--paper);color:var(--meta);border-radius:6px}
+#board #now{background:var(--clay);pointer-events:none}
+#board #now:after{content:attr(data-time);position:absolute;top:-10px;left:-52px;background:var(--clay);color:var(--nt-garden-contrast);font-size:11px;line-height:20px;padding:0 5px;border-radius:5px;font-weight:600}
+#board #inbox .task .title{font-size:14px;line-height:1.55;font-weight:560}
+#board .task .title small{font-size:12px;line-height:1.5;color:var(--secondary);font-weight:400}
+#board .task .mainTask>svg{color:var(--tone);opacity:1}
+#board #inbox #list .mainTask{padding:15px 0}
+#board #entry,#board #modeButtons{background:var(--sand);border:1px solid var(--edge);border-radius:11px}
+#board #schedule #placeMode{padding:8px 12px;gap:8px}
+#board #schedule #modeInfo,#board :is(#hint,#caption){font-size:12px;color:var(--secondary)}
+#board #schedule #date{font-size:18px}
+#board #schedule #modeButtons button{font-size:12px}
+#board #schedule :is(#viewModes,#modeButtons) button[aria-pressed=true],#board #tabs button[aria-pressed=true]{background:var(--paper);color:var(--moss);box-shadow:0 1px 5px color-mix(in srgb,var(--text) 6%,transparent)}
+#board #boardFocusRail .quickToggle{background:var(--moss);color:var(--paper);border-color:var(--moss)}
+@media(min-width:761px){
+ body #board{padding:14px;gap:16px;grid-template-columns:clamp(310px,31%,436px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #board #inbox,#board #schedule{overflow:hidden}
+ #board #inbox #tabs{margin:15px 15px 0}
+ #board #inbox>header{height:53px;padding-inline:15px}
+ #board #schedule>header{height:60px;padding:0 14px}
+ #board #inbox #list{padding:0 17px}
+ #board #schedule .block .headline{font-size:14px}
+ #board #schedule .block .detail{font-size:12px}
+ #board[data-focus-active=yes] #boardFocusRail{grid-column:1;grid-row:1;max-height:40dvh;overflow:auto;padding:14px 15px}
+ #board[data-focus-active=yes] #schedule{grid-column:2;grid-row:1/3}
+ #board[data-focus-active=yes] #inbox{grid-column:1;grid-row:2}
+ #boardFocusRail .gardenArt{display:block;position:absolute;z-index:-1;bottom:0;right:0;height:100%;width:100%;opacity:var(--artAlpha);mask-image:linear-gradient(100deg,transparent 3%,color-mix(in srgb,var(--text) 14%,transparent) 38%,var(--text) 99%);pointer-events:none}
+ #boardFocusRail .quickStrip{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px}
+ #boardFocusRail .quickOwner{grid-row:1;grid-column:1/3;display:flex;flex-direction:column-reverse;gap:8px;align-items:start;padding-left:0}
+ #boardFocusRail .quickOwner strong{max-width:100%;font-size:15px;line-height:1.6}
+ #boardFocusRail .quickOwner small{background:var(--soft);border-radius:16px;padding:5px 10px;color:var(--moss);font-size:12px}
+ #boardFocusRail .quickDetails{grid-row:1;grid-column:3;align-self:start}
+ #boardFocusRail .quickDigits{grid-column:1;grid-row:2;font-size:clamp(23px,2.4vw,33px);letter-spacing:-.04em;padding:0}
+ #boardFocusRail .quickStrip button{min-height:35px;border-radius:9px;padding:5px 10px}
+ #boardFocusRail .quickComposer{background:var(--paper);border-radius:10px;padding:5px}
+ #boardFocusRail:has(.quickComposer:not([hidden])) .gardenArt{opacity:.12}
+}
+@media(min-width:761px) and (max-width:1030px){
+ body #board{grid-template-columns:285px minmax(0,1fr);gap:9px;padding:8px}
+ #board #schedule #date{font-size:15px}
+ #board #schedule>header{padding:0 6px;gap:3px;flex-wrap:wrap;height:auto;min-height:54px}
+ #board #schedule #placeMode{flex-wrap:wrap}
+ #board #inbox #list{padding-inline:9px}
+ #board #schedule #modeInfo{flex-basis:100%;order:5}
+}
+@media(max-width:760px){
+ #board #boardFocusRail,#board #inbox,#board #schedule{border-radius:0;border:0}
+ #board #schedule #placeMode{padding:4px 6px;gap:4px}
+ #board #schedule #date{font-size:14px}
+ #board #schedule #modeButtons button{font-size:11px}
+ #board #schedule :is(#modeButtons,#viewModes){padding:2px;gap:1px}
+ #board #now:after{left:-44px;font-size:10px}
+ #board #inbox #tabs{margin:8px}
+}
+
+#board #now{z-index:2}
+body #dayStats27 #goal21{border-radius:0}
+body #dayStats27 #goalEdit21{align-self:flex-start}
+body #boardFocusRail .quickOwner strong{overflow:hidden;text-overflow:ellipsis}
+body #boardFocusRail .quickStrip .quickOwner{min-width:0}
+@media(min-width:761px){
+ #board[data-focus-active=yes] #boardFocusRail{padding:14px 16px 32px}
+ #boardFocusRail .gardenArt{mask-image:linear-gradient(105deg,transparent 8%,color-mix(in srgb,var(--text) 12%,transparent) 40%,var(--text) 90%)}
+ #board #boardFocusRail .quickStrip button{min-height:36px}
+}
+@media(max-height:660px) and (min-width:761px){
+ #board[data-focus-active=yes] #boardFocusRail{padding:7px 12px}
+ #boardFocusRail .quickOwner{gap:0}
+ #boardFocusRail .quickDigits{font-size:22px}
+}
+@media(max-width:760px){
+ body #board :is(#inbox,#schedule){border-radius:0}
+}
+

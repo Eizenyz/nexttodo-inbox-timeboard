@@ -174,7 +174,45 @@ export function alarms(tr:Tr,sound:()=>void,act:(command:Command)=>void,parent:H
     });
     return queue;
   }
+  // Late finish: no delayed modal or sound. Reuse the authenticated review action.
+  let seenLate="";
+  const late=document.createElement("button");
+  late.hidden=true;late.type="button";late.className="late2";document.body.append(late);
+  function notice(r:Round,now:number){
+    if(!r.natural||r.restUntil||r.rev===seenLate||now-r.runs.at(-1)!>12*3600000)return;
+    seenLate=r.rev;
+    late.textContent=tr("专注已结束 · 查看本轮","Time up · Review");
+    late.onclick=async()=>{
+      late.hidden=true;
+      const current=await readHead().catch(()=>undefined);
+      if(current?.rev!==r.rev){seenLate="";return}
+      offer(r,"focus",Date.now());
+      void nt.storage.set("lastSeen2",r.rev).catch(()=>{});
+    };
+    void nt.storage.get("lastSeen2").then(value=>{
+      if(currentRev===r.rev&&value!==r.rev&&!popup.open)late.hidden=false;
+    }).catch(()=>{});
+  }
+  let currentRev="",dismissed="",observed:Round|undefined,previousId="";
+  const flag=document.createElement("button");
+  flag.className="late2";flag.hidden=true;flag.type="button";document.body.append(flag);
+  flag.onclick=()=>{dismissed=currentRev;flag.hidden=true};
+  function checkChange(r:Round|undefined,now:number){
+    if(!r||r.rev!==previousId)flag.hidden=true;
+    const old=observed;observed=r;previousId=r?.rev??"";
+    if(!r||r.rev===dismissed)return;
+    if(old&&old.id!==r.id&&!old.closed&&!view(old,now).done){
+      flag.textContent="当前轮次已切换，请核对其他设备 · 知道了";flag.hidden=false;
+    }
+    const state=view(r,now);
+    if(state.stopwatch&&state.mode==="running"&&state.elapsed>=120*60000){
+      flag.textContent="正计时已超过 2 小时，请核对是否忘停 · 知道了";flag.hidden=false;
+    }
+  }
   function watch(r:Round|undefined,now:number){
+    currentRev=r?.rev??"";checkChange(r,now);
+    if(currentRev!==seenLate)late.hidden=true;
+    if(r?.natural&&r.closed&&!popup.open&&now-r.runs.at(-1)!>4000)notice(r,now);
     pause(r);
     if(showing&&popup.open&&(showing.id!==r?.id||showing.rev!==r.rev))popup.close();
     if(deferred&&deferred.id!==r?.id){deferred=undefined;reopen.hidden=true}
@@ -183,6 +221,8 @@ export function alarms(tr:Tr,sound:()=>void,act:(command:Command)=>void,parent:H
   }
   return {watch,schedule,settings:prefs.load,
     beforeSeal:(old:Round|undefined,now:number)=>gate.beforeSeal(old,now,interactive()),
-    sealed:(t:EndTicket|undefined,r:Round,now:number)=>{if(gate.verified(t,r,now,interactive()))offer(r,"focus",now)}
+    sealed:(t:EndTicket|undefined,r:Round,now:number)=>{currentRev=r.rev;
+      if(gate.verified(t,r,now,interactive())){seenLate=r.rev;void nt.storage.set("lastSeen2",r.rev).catch(()=>{});offer(r,"focus",now)}
+      else notice(r,now)}
   };
 }

@@ -5,7 +5,8 @@
   "scripts": {
     "build": "tsc && nexttodo-plugin build",
     "check": "nexttodo-plugin check",
-    "test": "node focus-journal297-checks.mjs"
+    "test": "node --experimental-transform-types regression2.mjs",
+    "dev": "nexttodo-plugin dev"
   },
   "devDependencies": {
     "@nexttodo/plugin": "1.1.0",
@@ -14,3 +15,4 @@
     "playwright-core": "^1.53.0"
   }
 }
+

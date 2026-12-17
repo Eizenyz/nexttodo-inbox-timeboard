@@ -90,15 +90,30 @@ export function dayIntervals(tasks:Iterable<Item>,day:string,plans:Plans) {
 export function overlaps(periods:Interval[], key:string|undefined, id:string, start:number, end?:number) {
   return periods.filter(p=>p.key!==key && (p.soft||p.t.id!==id||p.start!==start||p.end!==end) && start<p.end && (end!==undefined&&end>start ? p.start<end : p.start<=start));
 }
-export type Timed=Interval & {col:number;cols:number;until?:number};
+export type NativePoint={day:string;from:string};
+// A native date/time alone is an anchor, not a duration or a deadline.
+export function originalPoint(t:Item,day:string):NativePoint|undefined {
+  if(t.start!==day||!t.start_time||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.start_time))return;
+  if(t.due?.date===day&&t.due.time&&t.due.time>t.start_time)return;
+  return {day,from:t.start_time};
+}
+export type Timed=Interval & {col:number;cols:number;until?:number;originalStart?:boolean};
 // Reserve enough pixels for a handle. A minimum height is never a duration.
 export function lanes(items:Item[],day:string,periods:Interval[]) {
   const rows:Timed[]=periods.map(p=>({...p,end:Math.max(p.start+23,p.end),until:p.end,col:0,cols:1}));
+  const plansAtStart=new Map<string,Map<number,Timed>>();
+  for(const row of rows){
+    if(!row.soft)continue;
+    const times=plansAtStart.get(row.t.id)??new Map<number,Timed>();
+    if(!times.has(row.start))times.set(row.start,row);
+    plansAtStart.set(row.t.id,times);
+  }
   for(const t of items){
-    if(t.start_time&&!(t.due?.date===day&&t.due.time&&t.start_time<t.due.time)){
-      const start=minutes(t.start_time);
-      rows.push({t,start,end:start+23,key:"native:"+t.id,col:0,cols:1,soft:false});
-    }
+    const point=originalPoint(t,day);if(!point)continue;
+    const start=minutes(point.from), plan=plansAtStart.get(t.id)?.get(start);
+    if(plan){plan.originalStart=true;continue}
+    // This height is solely a hit area; the dashed top edge alone marks the exact time.
+    rows.push({t,start,end:start+21,key:"native:"+t.id,col:0,cols:1,soft:false});
   }
   rows.sort((a,b)=>a.start-b.start||a.end-b.end);
   let active:Timed[]=[], group:Timed[]=[];

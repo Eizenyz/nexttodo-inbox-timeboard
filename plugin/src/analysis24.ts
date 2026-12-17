@@ -56,16 +56,16 @@ export function insights24(days:DayStat[],rounds:LedgerRound[],scope:string,now:
    if(bad.has(id))continue;
    const v=view(r,now),sp=v.spans;
    const score=annotations.get("flow24:score:"+id);
-   if(scored.has(id)&&score&&score<=5&&bjDay(sp.at(-1)!).startsWith(scope)){sum+=score;ratings++}
+   if((scored.has(id)||r.closed&&sp.at(-1)===begin&&v.elapsed>0)&&score&&score<=5&&bjDay(sp.at(-1)!).startsWith(scope)){sum+=score;ratings++}
    for(let i=0;i<sp.length;i+=2){
      const t=Math.min(end,sp[i+1])-Math.max(begin,sp[i]);
      if(t>0){count++;work+=t;longest=Math.max(longest,t)}
      const stop=sp[i+1],resume=sp[i+2];
-     if(resume>stop&&stop>=begin&&stop<end){
+     if(resume>stop&&resume>begin&&stop<end){
        
        const reason=annotations.get("flow24:pause:"+id+":"+(i+2))??0;
        if(reason===99)continue;
-       interrupt++;pause+=resume-stop;
+       pause+=Math.min(end,resume)-Math.max(begin,stop);if(stop<begin)continue;interrupt++;
        causes[reason>=0&&reason<9?reason:0]++;
      }
    }

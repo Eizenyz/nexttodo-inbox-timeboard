@@ -1,3 +1,4 @@
+import {allowSlot} from "./calendar-gaps2911";
 import {Board,dayIntervals,minutes,time} from "./data";
 import {bjDay,midnight,MINUTE,DAY,type Round,type Target} from "./focus";
 import {currentEntries,readComparisonPlans} from "./plans";
@@ -8,7 +9,7 @@ export type Offered={target:Target;title:string};
 export function currentBlocks(b:Board,p:Plans,now:number):Offered[]{
   const day=bjDay(now),minute=(now-midnight(day))/MINUTE;
   return dayIntervals(b.tasks.values(),day,p)
-    .filter(row=>row.start<=minute&&minute<row.end&&row.start>=0&&row.end<=1440&&!b.reason(row.t))
+    .filter(row=>row.start<=minute&&minute<row.end&&row.start>=0&&row.end<=1440&&!b.reason(row.t)&&!b.pending(row.t.id)&&row.t.status==="ready")
     .map(r=>({target:{taskId:r.t.id,stage:{key:r.key,day,from:time(r.start),to:time(r.end)}},title:r.t.title}));
 }
 export const equalOffer=(a:Target,b:Target)=>a.taskId===b.taskId&&a.stage?.key===b.stage?.key&&a.stage?.day===b.stage?.day&&a.stage?.from===b.stage?.from&&a.stage?.to===b.stage?.to;
@@ -44,6 +45,7 @@ export async function addFollowup(round:Round,slot:Slot,now=Date.now()){
   let attempted=false;
   try{
     if(!await verify())return "stale";
+    if(!await allowSlot(slot))return "stale";
     const key=newSlotKey(id);
     if(!matches(await nt.storage.get(key),undefined)||!await verify())return "stale";
     attempted=true;

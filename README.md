@@ -1,48 +1,37 @@
-# 收集箱排程 · Inbox Timeboard
+# 收集箱排程 2.1.0（旧版存档）
 
-一个非官方 NextTodo 插件。把收集箱里的事项排到日历上，从时间段直接开始专注，再回看实际做了多久。**原事项还是同一条**，排多段也不用复制待办。
+**收集箱排程（Inbox Timeboard）是一个非官方 NextTodo 插件。** 它把「安排什么时候做」「开始专注」和「回看实际做了多久」连在一起，原来的 NextTodo 事项仍是同一条。
 
-[下载 1.29.7 安装包](https://github.com/Eizenyz/nexttodo-inbox-timeboard/releases/download/v1.29.7/plugin.zip) · [版本说明](https://github.com/Eizenyz/nexttodo-inbox-timeboard/releases/tag/v1.29.7) · [查看源码](plugin/src)
+[下载 2.1.0 安装包](Inbox-Timeboard-2.1.0.zip?raw=true)
+
+## 怎么用
+
+1. **先排时间。** 把收集箱的事项拖到日历。同一件事可以排好几段，例如上午推导、下午验证，不用另建同名待办。
+2. **到时开始专注。** 从排程或事项开始番茄倒计时，也可选正计时。计时中可以随手记下一句，不需要停表。
+3. **回看实际投入。** 打开「排程专注日志」，按日期、事项或文件夹查看实际时段和用时，把计划和实际分开看。
+
+**排程不一定等于截止。** 如果只是给自己留时间，选「仅插件计划」，不改事项的真实开始或截止。明确选择联动后，原生日历读取的是原事项的开始和截止；同一事项额外排的时间段仍留在插件里。
 
 ## 界面预览
 
-**收集箱排程 · 桌面**：左边选事项，右边安排时间段。
+**收集箱排程：** 左边是待安排的事项，右边是时间轴。
 
-![收集箱排程：左侧事项列表，右侧日历时间块](docs/screenshots/planner-desktop.png)
+![收集箱排程：事项列表和日历时间块](screenshots/planner-desktop.png)
 
-**排程专注日志 · 桌面**：左边查看实际记录和暂停分段，右边开钟。
+**排程专注日志：** 左边看实际用时和时间轴，右边是绿色山景计时器。
 
-![桌面专注日志：可放大的时间轴、分段记录和右侧番茄钟](docs/screenshots/journal-desktop.png)
+![排程专注日志：专注时间轴和绿色山景计时器](screenshots/journal-desktop.png)
 
-**番茄钟 · 手机布局**：可按事项或文件夹开钟，随手记下进展，不暂停计时。
+两张图都使用示例数据，没有使用真实事项或专注记录。
 
-<img src="docs/screenshots/focus-mobile.png" alt="手机专注页：论文项目倒计时、暂停和随手记" width="300">
+## 源码
 
-<sub>截图使用演示数据。手机图为 360 像素宽的网页模拟，不是 Android 真机截图。</sub>
+[查看 2.1.0 源码](plugin/)（TypeScript、样式、插件清单和构建配置）。已有 NextTodo 插件开发环境时，在 `plugin/` 运行 `npm ci` 再运行 `npm run build` 可打包。
 
-## 安装与更新
+## 安装与版本说明
 
-- **新安装**：NextTodo → 设置 → 插件 → 添加插件 → 从 GitHub 安装，输入 `Eizenyz/nexttodo-inbox-timeboard`。也可下载 `plugin.zip`，选择「从文件安装」。
-- **已有文件版**：结束计时并备份后，在原插件详情中选「从文件更新」。GitHub 版与文件版的插件身份不同，另外装一份不会自动继承旧记录。
+- **首次安装：** 下载 ZIP，不用解压。打开 NextTodo「设置 → 插件 → 添加插件 → 从文件安装」，选择该 ZIP。
+- **已经在用新版：** 这是历史存档，不是推荐降级。只想找回旧外观时，别为了换主题直接退版。退版可能回到升级前的插件数据；先备份排程和专注记录。
+- **文件版与 GitHub 版：** 分开安装会被 NextTodo 视作不同插件，不会自动共用已有记录。这里是手动下载存档，不改变仓库现有 Release 或自动更新入口。
 
-插件使用 NextTodo 提供的事项写入和通知接口，不请求联网权限。原事项的先后关系、截止与完成状态仍由 NextTodo 管理。
-
-## 给开发者
-
-源码和构建配置在 [`plugin/`](plugin)。入口为 [`src/main.ts`](plugin/src/main.ts)（排程）和 [`src/focus-entry.ts`](plugin/src/focus-entry.ts)（专注日志）。[插件清单](plugin/plugin.json) 定义两个入口及所需权限。
-
-使用 Node.js 24：
-
-```sh
-cd plugin
-npm ci
-npm run build
-npm run check -- --strict
-npm test
-```
-
-安装包输出到 `plugin/dist/plugin.zip`。本次重建的七个包内文件与已发布的 1.29.7 对应文件逐一核对一致。包内自带说明保留了历史版本标题，当前版本以清单和 Release 为准。
-
-## English
-
-Inbox Timeboard is an unofficial NextTodo plugin with a day planner and a focus journal. Schedule multiple blocks for the same task, start one timer from a task or folder, and review the time actually spent. [Download the plugin](https://github.com/Eizenyz/nexttodo-inbox-timeboard/releases/tag/v1.29.7) or [browse the source](plugin/src). Existing file-based installs should use **Update from file** to retain their existing plugin identity and records.
+安装包 SHA-256：`31F349B646BB08F54744C4F84C00DCD6C437E98AF3A75C85C0382576FA021347`

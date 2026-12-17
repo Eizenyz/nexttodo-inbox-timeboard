@@ -8,7 +8,7 @@
   </nav>
   <section id="inbox">
     <nav id="tabs"><button id="planTab" aria-pressed="true">今日计划</button><button id="inboxTab" aria-pressed="false">收集箱</button></nav>
-    <header><span id="planSummary"></span><span id="count"></span><span id="compactContext"></span><button id="boardCaptureQueue" type="button" hidden></button><button type="button" id="focusDesk"></button><button id="refresh"></button></header>
+    <header><span id="planSummary"></span><span id="count"></span><span id="compactContext"></span><button id="boardCaptureQueue" type="button" hidden></button><button type="button" id="focusDesk"></button><button id="refresh"></button><button id="gardenTheme" type="button"></button></header>
     <div id="entry" role="group" hidden>
       <div id="entryLine"><button id="add" type="button"></button><input id="title" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="button" id="start24" title="添加并开始专注">▶ 专注</button></div>
       <div id="entryTools"><button id="scope" type="button"></button><span id="entryDueGroup"><button id="entryDue" type="button"></button><button id="entryDueClear" type="button" hidden></button></span></div>
@@ -17,22 +17,24 @@
     <p id="hint"></p>
   </section>
   <section id="schedule">
-    <header><button id="date"></button><span id="allProjects"></span><div id="viewModes" role="group"><button id="dayMode" aria-pressed="true"></button><button id="monthMode" aria-pressed="false"></button></div><button id="prev"></button><button id="today"></button><button id="next"></button></header>
-    <div id="placeMode"><div id="modeButtons" role="group" aria-label="排程方式"><button id="preferNative" disabled></button><button id="preferPlugin" disabled></button></div><p id="modeInfo"></p></div>
+    <header><button id="date"></button><span id="allProjects"></span><div id="viewModes" role="group"><button id="dayMode" aria-pressed="true"></button><button type="button" id="weekMode2" title="三日、周排程与现在做什么">周</button><button id="monthMode" aria-pressed="false"></button></div><button id="prev"></button><button id="today"></button><button id="next"></button></header>
+    <div id="placeMode"><div id="modeButtons" role="group" aria-label="排程方式"><button id="preferSync" type="button" disabled></button><button id="preferNative" disabled></button><button id="preferPlugin" disabled></button></div><p id="modeInfo" role="status" aria-atomic="true"></p><button id="actualToggle2911" type="button" aria-pressed="false" aria-controls="actualSummary2911" hidden></button></div>
     <div id="allday"><span id="daylabel"></span><div id="chips"></div></div>
     <details id="dueBand" hidden>
       <summary><span id="dueLabel"></span><span id="dueLate" hidden></span></summary>
       <div id="dueContents"><p id="dueMarked" hidden></p><div id="deadlines"></div></div>
     </details>
+    <p id="actualSummary2911" role="status" aria-atomic="true" hidden></p>
     <div id="scroll"><div id="grid">
-      <div id="hours"></div><div id="blocks"></div><div id="now" hidden></div><div id="marker" hidden></div>
+      <div id="hours"></div><div id="blocks"></div><div id="actualTrack2911" aria-hidden="true" hidden></div><div id="now" hidden></div><div id="dropPreview299" aria-hidden="true" hidden></div><div id="marker" aria-hidden="true" hidden></div>
     </div></div>
     <p id="caption"></p>
     <section id="month" hidden></section>
   </section>
 </main>
 <div id="notice" hidden><span id="message" role="status"></span><div id="noticeActions"><button id="recoverNative" hidden></button><button id="viewSlot" hidden></button><button id="undo"></button><button id="dismiss"></button></div></div>
-<div id="ghost" hidden></div>
+<div id="ghost" aria-hidden="true" hidden></div>
+<div id="keysStatus299" class="srOnly299" role="status" aria-atomic="true"></div>
 <dialog id="slotChooser" aria-labelledby="chooserTitle" aria-describedby="chooserHint">
   <header><h2 id="chooserTitle" tabindex="-1"></h2><button id="chooserClose"></button></header>
   <p id="chooserHint" role="status"></p>
@@ -51,6 +53,13 @@
   <label><span id="startLabel"></span><input id="day" type="date"></label>
   <label><span id="atLabel"></span><input id="at" type="time"></label>
   <label><span id="endLabel"></span><input id="end" type="time"></label>
+  <button id="findGap2911" type="button" aria-controls="gapPanel2911" aria-expanded="false"></button>
+  <div id="gapPanel2911" hidden>
+    <label><span id="gapMinutesLabel2911"></span><input id="gapMinutes2911" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
+    <p id="gapStatus2911" role="status" aria-atomic="true"></p>
+    <div id="gapChoices2911"></div>
+    <small id="gapHint2911"></small>
+  </div>
   <p id="originalInfo"></p>
   <p id="warning" role="status"></p>
   <p id="nativeState" hidden></p>

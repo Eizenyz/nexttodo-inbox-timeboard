@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {registerHooks} from "node:module";
+registerHooks({resolve(s,c,next){return next(s==="./focus"?s+".ts":s,c)}});
+const {activeKey}=await import("./src/focus.ts"),{addIdea,ideasFor,ideasOnDay,setResume,getResume}=await import("./src/focus-notes.ts");
+const store=new Map(), trace=[];
+let seq=0,miss=false,ack=false;
+globalThis.nt={id:()=>"x-"+String(++seq),storage:{
+ async get(k){if(miss===k){miss=false;throw Error("read unknown")}return structuredClone(store.get(k))},
+ async keys(){return [...store.keys()]},
+ async set(k,v){trace.push(k);store.set(k,structuredClone(v));if(ack==="unconfirmed"){miss=k;ack=false;throw Error("lost")}if(ack){ack=false;throw Error("ack")}}
+}};
+const a=Date.parse("2027-01-14T23:56:00+08:00");
+const old={id:"s-A",rev:"r1",taskId:"math-a",runs:[a],closed:false};
+const next={...old,id:"s-B",taskId:"math-b",rev:"r2"};
+store.set(activeKey,old);
+assert.equal((await addIdea(old,"   ",a+1000)).kind,"invalid");
+assert.equal((await addIdea(old,"未校 clock",a-1)).kind,"stale");
+assert.equal((await addIdea(next,"不记入另一轮",a+1000)).kind,"stale");
+assert.equal(trace.length,0);
+ack=true;
+assert.equal((await addIdea(old," 压力\n可观测量 ",a+60_000)).kind,"saved");
+ack="unconfirmed";
+const save=await addIdea(old," 检查转置 ",a+6*60_000);
+assert.equal(save.kind,"unconfirmed");
+assert.equal((await ideasFor(old)).rows.length,2);
+assert.deepEqual((await ideasFor({...old,taskId:"other"})).rows,[]);
+assert.deepEqual((await ideasOnDay("2027-01-14",[old],()=>true)).rows.map(x=>x.text),["压力 可观测量"]);
+assert.deepEqual((await ideasOnDay("2027-01-15",[old],()=>true)).rows.map(x=>x.text),["检查转置"]);
+assert.deepEqual((await ideasOnDay("2027-01-15",[old,{...next,id:old.id}],()=>true)).rows,[]);
+assert.deepEqual((await ideasOnDay("2027-01-15",[old],()=>false)).rows,[]);
+assert.equal((await addIdea(old,"不是在进行中",a+26*60_000)).kind,"stale");
+assert.deepEqual(store.get(activeKey),old);
+assert.equal((await setResume("free","Private",null,a)).kind,"invalid");
+const r=await setResume(old.taskId,"下次读 Lemma 2.3",null,a);
+assert.equal(r.kind,"saved");
+assert.equal((await getResume(next.taskId)).row,undefined);
+assert.equal((await setResume(old.taskId,"不覆盖",null,a)).kind,"stale");
+assert.equal((await getResume(old.taskId)).row.text,"下次读 Lemma 2.3");
+const q=await setResume(old.taskId,"复核边界条件",r.row.id,a+1);
+assert.equal(q.kind,"saved");
+assert.equal((await getResume(old.taskId)).row.text,"复核边界条件");
+assert.equal((await setResume(old.taskId,"",q.row.id,a+2)).kind,"saved");
+assert.equal((await getResume(old.taskId)).row.text,"");
+const fork={...q.row,id:"x-fork"};
+store.set("focus:resume:v1:"+old.taskId+":"+fork.id,fork);
+assert.equal((await getResume(old.taskId)).conflict,true);
+assert.equal((await getResume(old.taskId)).row,undefined);
+assert.deepEqual(store.get(activeKey),old);
+assert.ok(trace.every(k=>k.startsWith("focus:ideas:v1:")||k.startsWith("focus:resume:v1:")));
+console.log("PASS focus notes: running only, stable identity, same ID variants withheld, Beijing-midnight notes, ACK/read loss, no timer writes; task-scoped practical hint edits, empty clear, stale and fork safe.");

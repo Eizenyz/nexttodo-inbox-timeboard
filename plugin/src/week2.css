@@ -1,0 +1,25 @@
+#week2{width:min(1150px,96vw);max-width:96vw;max-height:92dvh;border:1px solid var(--line);border-radius:18px;background:var(--nt-surface);color:var(--nt-text);padding:16px;overflow:auto;margin:auto;font:14px/1.5 var(--nt-font,system-ui)}
+#week2::backdrop{background:color-mix(in srgb,var(--nt-text) 32%,transparent)}
+#week2 header,#week2 .bar2{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-block:8px}
+#week2 header strong{margin-right:auto;font-size:18px}
+#week2 button,#week2 select,#week2 input,#week2 textarea{display:inline-flex;align-items:center;background:var(--nt-surface-container);color:var(--nt-text);padding:6px 9px;border:1px solid var(--line);border-radius:10px;min-height:40px;height:auto;max-width:100%;font:inherit}
+#week2 button{cursor:pointer}
+#week2 button:hover,#week2 #what2{background:var(--nt-primary);color:var(--nt-on-primary)}
+#week2 label{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+#week2 summary{cursor:pointer;color:var(--nt-primary);padding:8px 0}
+#week2 textarea{display:block;margin-block:8px}
+#week2 p,#week2 small{display:block;color:var(--nt-text-variant);font-size:12px;overflow-wrap:anywhere}
+#week2 #state2:not(:empty){color:var(--nt-primary);font-weight:600}
+#week2 #multi2{display:grid;grid-template-columns:repeat(var(--days),minmax(132px,1fr));overflow:auto;gap:7px;min-height:240px}
+#week2 article{border:1px solid var(--line);border-radius:12px;padding:7px;background:var(--nt-surface-container)}
+#week2 .d2,#week2 .block2{width:100%;display:grid;text-align:left;font-size:13px;white-space:normal;overflow-wrap:anywhere;gap:2px;background:var(--nt-surface);margin-block:6px}
+#week2 .block2{border-left:3px solid var(--nt-primary);cursor:grab}
+#week2 article strong{color:var(--nt-error,var(--nt-primary));font-size:12px}
+#week2 .ribbon2{height:6px;background:var(--nt-surface);position:relative;margin:10px 0}
+#week2 .ribbon2 i{position:absolute;height:100%;background:var(--nt-primary)}
+#picks2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-block:10px}
+#picks2 section{border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+#picks2 button{margin-right:4px}
+#week2 [hidden]{display:none!important}
+@media(max-width:560px){#week2{padding:10px}#week2 header strong{width:100%}#week2 button{font-size:12px}#week2 #multi2{grid-template-columns:repeat(var(--days),minmax(105px,1fr))}#week2 article{padding:4px}#week2 article small{font-size:10px}#week2 article .block2,#week2 article .d2{padding:4px;font-size:11px}}
+

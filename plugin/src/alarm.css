@@ -12,3 +12,5 @@ dialog.timeUp21::backdrop{background:color-mix(in srgb,var(--nt-text) 34%,transp
 .timeUp21 .actions21 button:first-child{background:var(--nt-primary);color:var(--nt-on-primary)}
 .timeUp21 .dismiss21{margin-top:8px;background:none;color:var(--nt-primary)}
 
+
+button.late2:not([hidden]){position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:55;color:var(--nt-on-primary);background:var(--nt-primary);border:0;border-radius:20px;padding:9px 18px;min-height:44px;font-size:14px;white-space:nowrap}

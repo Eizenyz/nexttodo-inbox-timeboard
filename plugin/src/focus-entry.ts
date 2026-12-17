@@ -8,6 +8,7 @@ import {axisModes,axisWindow,inAxis,groupedRounds297,type AxisMode} from "./jour
 import {askSwitch297} from "./focus-switch-ui297";
 import {switchFocus297,switchMessage297} from "./focus-switch297";
 import "./focus-entry.css";
+import {garden,gardenTone,ink} from "./garden";
 import "./focus26.css";
 import "./rhythm.css";
 import {renderRhythm} from "./rhythm";
@@ -224,8 +225,7 @@ function toolsLabel27(filtered:boolean){
   $("journalToolsToggle").setAttribute("aria-label",label);
 }
 function identityColor(id:string){
-  let i=0;for(const c of id)i=(i*31+c.charCodeAt(0))%17;
-  return "color"+i%3;
+  return "color"+ink(id);
 }
 const clockRange=(s:Interval,base:number)=>stamp25(s.a,base)+"–"+stamp25(s.b,base);
 const intervalKey=spanKey;
@@ -250,12 +250,56 @@ function paintAxis297(base:number){
     return '<button type="button" data-zoom297="'+m+'" aria-pressed="'+(m===axisMode)+'" aria-controls="timeAxis">'+labels[i]+
       (m==="all"?"":'<small>'+stamp25(x.start,base).slice(0,2)+'–'+stamp25(x.end,base).slice(0,2)+'</small>')+'</button>';
   }).join(""));
-  const splits=axisMode==="all"?4:3;
-  html("ticks",Array.from({length:splits+1},(_,i)=>'<span>'+stamp25(w.start+(w.end-w.start)*i/splits,base)+'</span>').join(""));
+  const hours=(w.end-w.start)/3600000;
+  const root=$("timeAxis");
+  if(root.dataset.hours!==String(hours)){
+    root.dataset.hours=String(hours);
+    root.style.setProperty("--hour",100/hours+"%");
+  }
+  html("ticks",Array.from({length:hours+1},(_,i)=>{
+    const label=stamp25(w.start+i*3600000,base);
+    const major=Number(label.slice(0,2))%3===0;
+    return '<span class="mark201'+(major?' major201':'')+'" title="'+label+'" style="left:'+100*i/hours+'%"><b>'+label.slice(0,2)+'<em>:00</em></b></span>';
+  }).join(""));
   $("axisZoom297").setAttribute("aria-label",tr("时间轴显示范围","Timeline range"));
   return w;
 }
-$("taskRows").onclick=e=>{
+const slip=document.createElement("dialog");
+slip.id="slip2";slip.innerHTML='<h2>专注分钟转习惯</h2><p></p><input readonly aria-label="专注码"><small>复制到习惯打卡 Plus 对应日期的分钟习惯 → 从专注日志导入。只计完整分钟，需手动确认。</small><button type="button">关闭</button>';
+document.body.append(slip);slip.querySelector("button")!.onclick=()=>slip.close();
+const note2=document.createElement("button");note2.type="button";note2.textContent="导出当天 Markdown";note2.id="obs2";
+$("taskRows").after(note2);
+const pad2=document.createElement("dialog");pad2.id="note2";pad2.innerHTML='<h2>科研日志 · Markdown</h2><p>包含当前可见标题及已记录的成果。仅本地预览，可复制到 Obsidian。</p><textarea readonly rows="11"></textarea><button type="button">全选</button><button type="button">关闭</button>';
+document.body.append(pad2);
+const area=pad2.querySelector("textarea")!;
+pad2.querySelectorAll("button")[0].onclick=()=>area.select();
+pad2.querySelectorAll("button")[1].onclick=()=>pad2.close();
+note2.onclick=async()=>{
+ if(!ready||!ledgerReady||busy){alertUser("请等待读取完成。");return}
+ const d=day,raw=records(),s=activeSpans(raw,clock().at,d,1).stats[0];
+ const visible=new Set((await nt.data()).tasks.map(t=>t.id));
+ const clean=(v:string)=>v.replace(/[\\[\]<>!#*_\u0000-\u001f]/g," ");
+ const lines=["# "+d+" 专注日志",partial()?"仅含已核对记录":"","计时 "+duration(s.ms)+" · "+s.full+" 轮","","## 时间与成果"];
+ const seen=new Set<string>();
+ for(const part of s.spans){
+   const known=!part.conflict&&visible.has(part.taskId);
+   lines.push("- "+clockRange(part,midnight(d))+"  "+(known?clean(name(part.taskId)):part.conflict?"归属待核对":"自由、项目或不可见事项"));
+   const outcome=known&&dayResults.get(part.id);
+   if(outcome&&!seen.has(part.id)){lines.push("  - 成果："+clean(outcome.text));seen.add(part.id)}
+ }
+ area.value=lines.join("\n");pad2.showModal()
+};
+$("taskRows").onclick=async e=>{
+  const source=(e.target as Element).closest<HTMLButtonElement>("button[data-slip]");
+  if(source){
+    const id=source.dataset.slip!,d=day,n=Number(source.dataset.amount),caption=name(id);
+    if(!title.has(id)||partial()||!n||!(await nt.data()).tasks.some(t=>t.id===id))return;
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(d+"|"+id));
+    const token=[...new Uint8Array(digest)].slice(0,8).map(v=>v.toString(16).padStart(2,"0")).join("");
+    slip.querySelector("p")!.textContent=d+" · "+caption+" · "+n+" 分钟";
+    const input=slip.querySelector("input")!;input.value="F2-"+d.replaceAll("-","")+"-"+token+"-"+n;
+    slip.showModal();input.select();return;
+  }
   const id=(e.target as Element).closest<HTMLButtonElement>("button[data-pick-task]")?.dataset.pickTask;
   if(!id||busy||!ready||!choices.has(id)||(head&&view(head,clock().at).mode!=="finished"))return;
   // Selecting a past task never restarts its old round or assigns an old time slot.
@@ -303,7 +347,7 @@ function paintLedger(now:number){
   update("todayLabel",today?tr("今日专注","Today’s focus"):tr("当日专注","Focus that day"));
   if(!ledgerReady){
     update("total","—");update("overviewFoot",loading?tr("正在读取专注记录…","Reading journal…"):tr("记录未读完整，请重新打开页面核对","Journal unavailable. Reopen to check."));
-    html("axisTrack","");html("historicalTrack28","");html("entries","");html("taskRows","");html("chart","");
+    $("clock201").hidden=true;html("gardenLegend","");html("axisTrack","");html("historicalTrack28","");html("entries","");html("taskRows","");html("chart","");
     $("empty").hidden=true;$("focusIntegrity").hidden=true;$("moreEntries27").hidden=true;
     timeline.update(base,[],new Map());insights.day(undefined,day,false);logs.update([],ready?ownerNames:new Map(),day,true);return;
   }
@@ -337,9 +381,19 @@ function paintLedger(now:number){
     tr("这一天没有专注记录。","No focus recorded on this day."));
   $("emptyAction").hidden=!today||filter!=="all";
   const minute=100*(now-axis.start)/(axis.end-axis.start);
+  const current=$("clock201");
+  current.hidden=!(today&&minute>=0&&minute<100);
+  if(!current.hidden){
+    const clockLabel=stamp25(now,base).slice(0,5);
+    update("clock201",clockLabel);
+    current.style.left="clamp(24px,"+minute+"%,100% - 24px)";
+    current.setAttribute("aria-label",tr("当前时间 ","Now ")+clockLabel);
+  }
   const visibleRanges=filtered.filter(r=>inAxis(r,axis)),ranges=visibleRanges.map(focused);
+  const owners=Array.from(new Set(visibleRanges.filter(r=>!r.conflict).map(r=>focusOwnerKey(r))));
+  html("gardenLegend",owners.slice(0,5).map(id=>'<span><i class="'+identityColor(id)+'"></i>'+esc(name(id))+'</span>').join("")+(owners.length>5?'<small>+'+(owners.length-5)+'</small>':""));
   const bars=visibleRanges.map((r,i)=>segmentButton(ranges[i],base,availableNames,"range "+(r.conflict?"unassigned":identityColor(focusOwnerKey(r))),axis)).join("")+
-    (today&&minute>=0&&minute<100?'<div class="now" aria-hidden="true" style="left:'+Math.min(99.9,minute)+'%"></div>':"");
+    (today&&minute>=0&&minute<100?'<div class="now" aria-hidden="true" style="left:'+minute+'%"></div>':"");
   const activeRange=$("timeAxis").contains(document.activeElement)?(document.activeElement as HTMLElement)?.dataset.span25:undefined;
   html("axisTrack",bars);
   $("timeAxis").setAttribute("aria-label",tr("实际专注 · ","Actual focus · ")+stamp25(axis.start,base)+"–"+stamp25(axis.end,base));
@@ -375,6 +429,7 @@ function paintLedger(now:number){
   const canPick=ready&&!busy&&(!head||view(head,now).mode==="finished");
   html("taskRows",s.tasks.size?[...s.tasks].sort((x,y)=>y[1]-x[1]).map(([id,t])=>
     '<li><span><i class="'+identityColor(id)+'"></i>'+esc(name(id))+'</span><strong>' +duration(t)+'</strong>'+
+    (title.has(id)&&t>=60000&&!partial()?'<button type="button" data-slip="'+esc(id)+'" data-amount="'+Math.floor(t/60000)+'">专注码</button>':"")+
     (canPick&&choices.has(id)?'<button type="button" data-pick-task="'+esc(id)+'" aria-label="'+esc(tr("选中并准备专注：","Prepare focus for ")+name(id))+'">'+tr("接着做","Pick up")+'</button>':"")+'</li>' ).join(""):'<li class="subtle">'+tr("有记录后按事项汇总","Task totals appear here")+'</li>');
   if(!$("chart").childElementCount){
     $("chart").innerHTML='<div class="days">'+Array.from({length:7},()=>'<button type="button"><small></small><i><b></b></i><span></span></button>').join("")+'</div>';
@@ -393,7 +448,8 @@ function paintLedger(now:number){
 
 function bindText(){
   document.documentElement.lang=tr("zh-CN","en");
-  document.documentElement.dataset.tone=nt.context.theme.dark?"dark":"light";
+  gardenTone();garden("gardenLandscape");
+  update("gardenTitle",tr("专注分布","Focus timeline"));update("gardenRatioLabel",tr("目标进度","Goal progress"));
   update("title",tr("专注日志","Focus journal"));
   update("tagline",tr("按日看时段，按月看时间投入。","Daily intervals and monthly focus trends."));
   update("timerTitle",tr("番茄钟","Focus timer"));
